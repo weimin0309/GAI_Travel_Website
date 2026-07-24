@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini AI 聊天測試</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #0d1117;
+      --bg-card: #161b22;
+      --bg-input: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88, 166, 255, 0.25);
+      --accent-hover: #79b8ff;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #484f58;
+      --success: #3fb950;
+      --error: #f85149;
+      --gradient-start: #1a1f2e;
+      --gradient-end: #0d1117;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(ellipse at top left, #1a2035 0%, var(--bg-dark) 50%, #0a0f1a 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .header .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e6edf3 0%, var(--accent) 60%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Input section */
+    .input-section {
+      margin-bottom: 20px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    textarea#user-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      resize: vertical;
+      min-height: 100px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea#user-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    textarea#user-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 13px 24px;
+      background: linear-gradient(135deg, var(--accent) 0%, #7b61ff 100%);
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(88, 166, 255, 0.3);
+      letter-spacing: 0.2px;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(88, 166, 255, 0.4);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .submit-btn .btn-icon {
+      font-size: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) .btn-icon {
+      transform: translateX(2px);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* Response section */
+    .response-section label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .response-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 160px;
+      padding: 16px;
+      position: relative;
+      transition: border-color 0.3s ease;
+    }
+
+    .response-box.has-content {
+      border-color: rgba(88, 166, 255, 0.35);
+    }
+
+    .response-box.error {
+      border-color: rgba(248, 81, 73, 0.35);
+    }
+
+    .placeholder-text {
+      color: var(--text-muted);
+      font-size: 14px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 80%;
+      pointer-events: none;
+    }
+
+    .placeholder-text .icon {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 8px;
+      opacity: 0.5;
+    }
+
+    #response-content {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #response-content.error-text {
+      color: var(--error);
+    }
+
+    /* Loading spinner */
+    .loading-indicator {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      padding: 8px 0;
+    }
+
+    .loading-indicator.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Fade-in animation for response */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="badge">Gemini AI</div>
+      <h1>AI 對話測試介面</h1>
+      <p>輸入您的問題，Gemini 將即時回應</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card">
+      <!-- Input Section -->
+      <div class="input-section">
+        <label class="input-label" for="user-input">📝 輸入您的訊息</label>
+        <div class="input-wrapper">
+          <textarea
+            id="user-input"
+            placeholder="在這裡輸入您想問的問題..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button class="submit-btn" id="submit-btn" onclick="sendMessage()">
+        <span>送出訊息</span>
+        <span class="btn-icon">→</span>
+      </button>
+
+      <!-- Loading Indicator -->
+      <div class="loading-indicator" id="loading">
+        <div class="spinner"></div>
+        <span>Gemini 正在思考中...</span>
+      </div>
+
+      <!-- Divider -->
+      <div class="divider">
+        <span>AI 回應</span>
+      </div>
+
+      <!-- Response Section -->
+      <div class="response-section">
+        <label for="response-box">💬 回應內容</label>
+        <div class="response-box" id="response-box">
+          <div class="placeholder-text" id="placeholder">
+            <span class="icon">✨</span>
+            回應將顯示於此處
+          </div>
+          <div id="response-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      Powered by Google Gemini · Flask Backend
+    </div>
+  </div>
+
+  <script>
+    const textarea = document.getElementById('user-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const loading = document.getElementById('loading');
+    const responseBox = document.getElementById('response-box');
+    const responseContent = document.getElementById('response-content');
+    const placeholder = document.getElementById('placeholder');
+
+    // Allow Ctrl+Enter to submit
+    textarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        sendMessage();
+      }
+    });
+
+    async function sendMessage() {
+      const message = textarea.value.trim();
+      if (!message) {
+        textarea.focus();
+        return;
+      }
+
+      // Set loading state
+      submitBtn.disabled = true;
+      loading.classList.add('visible');
+      placeholder.style.display = 'none';
+      responseContent.textContent = '';
+      responseContent.className = '';
+      responseBox.className = 'response-box';
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          responseContent.textContent = '錯誤：' + (data.error || '未知錯誤');
+          responseContent.className = 'error-text fade-in';
+          responseBox.classList.add('error');
+        } else {
+          responseContent.textContent = data.reply;
+          responseContent.className = 'fade-in';
+          responseBox.classList.add('has-content');
+        }
+      } catch (err) {
+        responseContent.textContent = '網路錯誤：' + err.message;
+        responseContent.className = 'error-text fade-in';
+        responseBox.classList.add('error');
+      } finally {
+        loading.classList.remove('visible');
+        submitBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
