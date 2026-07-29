@@ -1,0 +1,85 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    overflow-x:hidden;
+    background:#030527;
+
+}
+
+/*------------------------------------------------*/
+
+.landing{
+
+    position:relative;
+
+    height:400vh;
+
+}
+
+/*------------------------------------------------*/
+
+.gradient{
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+    linear-gradient(
+
+        180deg,
+
+        #030527 0%,
+        #030527 29%,
+        #303456 54%,
+        #999999 70%,
+        #CDA36F 100%
+
+    );
+
+}
+
+/*------------------------------------------------*/
+
+.scene{
+
+    position:sticky;
+
+    top:0;
+
+    width:100%;
+    height:100vh;
+
+    overflow:hidden;
+
+}
+
+/*------------------------------------------------*/
+
+.layer{
+
+    position:absolute;
+
+    left:50%;
+
+    transform:translateX(-50%);
+
+    width:100%;
+
+    max-width:none;
+
+    pointer-events:none;
+
+}
+
+.logo{
+
+    pointer-events:auto;
+    cursor:pointer;
+
+}

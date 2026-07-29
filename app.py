@@ -5,7 +5,7 @@ import google.generativeai as genai
 
 load_dotenv()
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='public', static_url_path='/public')
 
 # Configure Gemini API
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -19,6 +19,10 @@ model = genai.GenerativeModel("gemini-3.5-flash-lite")
 @app.route("/")
 def index():
     return render_template("index.html")
+
+@app.route("/gemini")
+def gemini_test():
+    return render_template("gemini_test.html")
 
 
 @app.route("/chat", methods=["POST"])

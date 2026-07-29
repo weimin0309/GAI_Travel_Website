@@ -1,6 +1,7 @@
 import sqlite3
 from datetime import datetime
 
+# Tables schema
 DB_NAME = "AttractionDB.db"
 
 # 預先建置的資料，老街主要資料
@@ -128,6 +129,19 @@ def delete_attraction(attraction_id):
     )
     conn.commit()
     conn.close()
+
+def get_attractions_by_keyword(keyword):
+    keyword = f"%{keyword}%"
+
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        f'''SELECT * FROM {TABLE_ATTRACTIONS} WHERE {COL_A_NAME} LIKE ? OR {COL_A_LOCATION} LIKE ?''',
+        (keyword, keyword)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
 
 def get_attractions_by_name(name):
     conn = sqlite3.connect(DB_NAME)
@@ -457,9 +471,14 @@ def initial_datas():
         insert_attraction_popularity_by_name("恆春老街", 4, "約 150萬 ~ 200萬人次", "2024全年", "屏東縣政府依據進入恆春半島特定觀光流量折算之老街造訪率")
 
     # Attractions_Content
-    # 待補
+    # 經查詢後由 Gemini 產生再存入資料庫，不在初始化階段建立基本資料
+    # 預設資料1：九份老街
+    # 預設資料2：大稻埕迪化街
+    # 預設資料3：鹿港老街
+    # 預設資料4：安平老街
+
     # Attractions_Images
-    # 待補
+    # 人工查詢圖片再補充，不在初始化階段建立基本資料
 
 if __name__ == "__main__":
     initial_database()

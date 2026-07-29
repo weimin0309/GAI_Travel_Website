@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landingStyle.css') }}">
+
+<title>Landing</title>
+
+</head>
+
+<body>
+
+<div class="landing">
+
+    <div class="gradient"></div>
+
+    <section class="scene">
+
+        <img class="layer back"
+             src="{{ url_for('static', filename='img/landingPage/Gemini_Generated_Image_2kphra2kphra2kph.png') }}"
+             alt="">
+
+        <img class="layer middle"
+             src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_14_45.png') }}"
+             alt="">
+
+        <img class="layer front"
+             src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_24_00.png') }}"
+             alt="">
+
+        <img class="layer logo"
+             src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月28日 下午03_31_00.png') }}"
+             alt="">
+
+    </section>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/landingScript.js') }}"></script>
+
+</body>
+
+</html>
