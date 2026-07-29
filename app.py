@@ -18,7 +18,11 @@ model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("landing_page.html")
+
+@app.route("/home")
+def home():
+    return render_template("home.html")
 
 @app.route("/gemini")
 def gemini_test():

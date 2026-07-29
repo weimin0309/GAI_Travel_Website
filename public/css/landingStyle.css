@@ -83,3 +83,17 @@ body{
     cursor:pointer;
 
 }
+
+.logo-link{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    pointer-events:none;
+}
+
+.logo{
+    pointer-events:auto;
+    cursor:pointer;
+}

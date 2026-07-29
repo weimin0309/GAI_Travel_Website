@@ -3,44 +3,46 @@
 
 <head>
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/landingStyle.css') }}">
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/landingStyle.css') }}">
 
-<title>Landing</title>
+     <title>Landing</title>
 
 </head>
 
 <body>
 
-<div class="landing">
+     <div class="landing">
 
-    <div class="gradient"></div>
+          <div class="gradient"></div>
 
-    <section class="scene">
+          <section class="scene">
 
-        <img class="layer back"
-             src="{{ url_for('static', filename='img/landingPage/Gemini_Generated_Image_2kphra2kphra2kph.png') }}"
-             alt="">
+               <img class="layer back"
+                    src="{{ url_for('static', filename='img/landingPage/Gemini_Generated_Image_2kphra2kphra2kph.png') }}"
+                    alt="後景夜空">
 
-        <img class="layer middle"
-             src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_14_45.png') }}"
-             alt="">
+               <img class="layer middle"
+                    src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_14_45.png') }}"
+                    alt="中景山巒">
 
-        <img class="layer front"
-             src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_24_00.png') }}"
-             alt="">
+               <img class="layer front"
+                    src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_24_00.png') }}"
+                    alt="前景房屋">
 
-        <img class="layer logo"
-             src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月28日 下午03_31_00.png') }}"
-             alt="">
+               <a href="home" class="logo-link">
+                    <img class="layer logo"
+                         src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月28日 下午03_31_00.png') }}"
+                         alt="進入首頁">
+               </a>
 
-    </section>
+          </section>
 
-</div>
+     </div>
 
-<script src="{{ url_for('static', filename='js/landingScript.js') }}"></script>
+     <script src="{{ url_for('static', filename='js/landingScript.js') }}"></script>
 
 </body>
 
