@@ -13,7 +13,7 @@ if not GEMINI_API_KEY:
     raise ValueError("GEMINI_API_KEY is not set in .env file")
 
 genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-3.5-flash-lite")
+model = genai.GenerativeModel("gemini-3.5-flash")
 
 
 @app.route("/")
@@ -23,6 +23,10 @@ def index():
 @app.route("/home")
 def home():
     return render_template("home.html", active_page="home")
+
+@app.route("/introduction")
+def intro():
+    return render_template("intro.html")
 
 @app.route("/gemini")
 def gemini_test():

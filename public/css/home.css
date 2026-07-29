@@ -95,17 +95,3 @@
         padding-right: 12px;
     }
 }
-
-/* ==========================================
-   4. 頁尾區塊 (Footer)
-   ========================================== */
-
-.site-footer {
-    background-color: #2C3E35;
-    color: #FAF6F0;
-    padding: 20px 0;
-    font-size: 14px;
-    margin-top: 20px;
-}
-
-

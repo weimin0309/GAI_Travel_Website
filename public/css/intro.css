@@ -1,0 +1,35 @@
+.search-box {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+input,
+button {
+    padding: 8px 12px;
+    font-size: 16px;
+}
+
+#markdown-output {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 6px;
+    background-color: #f9f9f9;
+    min-height: 150px;
+}
+
+/* 給語法高亮或程式碼區塊的基本樣式 */
+pre {
+    background-color: #272822;
+    color: #f8f8f2;
+    padding: 12px;
+    border-radius: 4px;
+    overflow-x: auto;
+}
+
+code {
+    font-family: Consolas, Monaco, monospace;
+}
