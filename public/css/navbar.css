@@ -1,4 +1,8 @@
 /* CSS Reset */
+html {
+    overflow-x: hidden;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -10,8 +14,8 @@ body {
     font-family: 'Noto Sans TC', sans-serif;
     /* 測試滾動頁面用的臨時高度 */
     height: 2000px;
-    padding-top: 70px;
-    /* 防止固定 Header 遮擋內容 */
+    padding-top: 100px;
+    /* 防止固定 Header 遮擋內容 (navbar 72px + top 12px + 16px 額外間距) */
 }
 
 /* ==========================================
@@ -19,15 +23,21 @@ body {
 ========================================== */
 .site-header {
     position: fixed;
-    /* 橫版固定高度，不隨頁面滾動 */
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 70px;
+    top: 12px;
+    /* 與螢幕頂部保持間距 */
+    left: 50%;
+    transform: translateX(-50%);
+    /* 水平置中 */
+    width: calc(100% - 32px);
+    /* 左右各留 16px margin */
+    max-width: 1200px;
+    height: 72px;
     background-color: #2C3E35;
     /* 底色 */
     z-index: 1000;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    border-radius: 16px;
+    /* 圓角效果 */
 }
 
 .navbar-container {
@@ -37,7 +47,11 @@ body {
     padding: 0 24px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
+    /* 垂直置中：品牌名稱與選單在 navbar 中對齊 */
+    border-radius: 16px;
+    /* 確保內容不超出圓角 */
+    overflow: hidden;
 }
 
 /* Logo 標題 */
@@ -49,6 +63,7 @@ body {
     text-decoration: none;
     display: flex;
     align-items: center;
+    margin-bottom: 16px;
     gap: 6px;
 }
 
@@ -106,21 +121,49 @@ body {
 
 /* 平板橫版/窄螢幕 (<= 768px) */
 @media (max-width: 768px) {
+    .site-header {
+        width: calc(100% - 24px);
+        /* 平板：左右各 12px margin */
+        border-radius: 12px;
+    }
+
     .navbar-container {
         padding: 0 16px;
+        border-radius: 12px;
     }
 
     .navbar-menu {
-        gap: 20px;
+        gap: clamp(0px, 1vw, 20px);
+        /* 動態間距：768px 以下隨寬度縮小，避免連結換行 */
     }
 
     .nav-link {
         font-size: 15px;
+        white-space: nowrap;
+        /* 防止連結文字換行 */
     }
 }
 
-/* 手機直版 (<= 375px / 手機裝置) */
+/* 手機直版 (<= 576px / 手機裝置) */
 @media (max-width: 576px) {
+    .site-header {
+        top: 0px;
+        /* 手機上縮小頂部間距 */
+        width: 100%;
+        /* 手機：左右各 8px margin */
+        height: 64px;
+        border-radius: 0px;
+    }
+
+    body {
+        padding-top: 86px;
+        /* 手機：64px navbar + 8px top margin + 14px 額外間距 */
+    }
+
+    .navbar-container {
+        align-items: center;
+        border-radius: 0px;
+    }
 
     /* 顯示漢堡圖案 */
     .hamburger {
@@ -130,11 +173,12 @@ body {
     /* 折疊選單 (手機彈出式選單) */
     .navbar-menu {
         position: fixed;
-        top: 70px;
-        left: -100%;
-        /* 預設收合在左側外 */
+        top: 64px;
+        /* 手機 navbar 高度 64px + top 8px + 12px 間距 */
+        left: -110%;
+        /* 預設收合在左側外，多 10% 確保完全隱藏無邊緣外露 */
         width: 100%;
-        height: calc(100vh - 70px);
+        height: calc(100vh - 84px);
         background-color: #2C3E35;
         flex-direction: column;
         justify-content: flex-start;

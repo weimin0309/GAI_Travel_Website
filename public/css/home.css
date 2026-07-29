@@ -1,0 +1,71 @@
+/* ==========================================
+   home.css - 首頁專屬樣式
+   ========================================== */
+
+/* ==========================================
+   1. 輪播區塊 (Carousel)
+   ========================================== */
+
+/* 輪播容器：固定 16:9 比例，超出裁切 */
+.carousel-wrapper {
+    margin-top: 16px;
+    /* 與 navbar 保持間距 */
+    border-radius: 12px;
+    overflow: hidden;
+    /* 裁切圓角超出部分 */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.carousel-wrapper .carousel {
+    width: 100%;
+}
+
+/* 強制每張圖片以 16:9 裁切顯示 */
+.carousel-wrapper .carousel-item {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+}
+
+.carousel-wrapper .carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* 保持比例填滿並裁切 */
+    object-position: center center;
+    display: block;
+}
+
+/* ==========================================
+   2. RWD 響應式：輪播 (Carousel)
+   ========================================== */
+
+/* 橫版寬螢幕 >= 1200px（預設） */
+/* 使用 container 本身的 max-width 控制 */
+
+/* 橫版 768px */
+@media (max-width: 992px) {
+    .carousel-wrapper {
+        margin-top: 12px;
+        border-radius: 8px;
+    }
+}
+
+/* 手機直版 375px */
+@media (max-width: 576px) {
+    .carousel-wrapper {
+        margin-top: 10px;
+        border-radius: 6px;
+        /* 手機上去除左右邊距，讓輪播全寬 */
+        margin-left: -12px;
+        margin-right: -12px;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* 手機上輪播指示點縮小 */
+    .carousel-indicators [data-bs-target] {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+}

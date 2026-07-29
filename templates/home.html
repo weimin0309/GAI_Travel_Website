@@ -15,59 +15,60 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-p34f1UUtsS3wqzfto5wAAmdvj+osOnFyQFpp4Ua3gs/ZVWx6oOypYoCJhGGScy+8"
         crossorigin="anonymous"></script>
+        <link rel=" stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 </head>
 
 <body>
     {% include 'components/navbar.html' %}
 
-    <div class="container">
-        <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active"
-                    aria-current="true" aria-label="Slide 1"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1"
-                    aria-label="Slide 2"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2"
-                    aria-label="Slide 3"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="3"
-                    aria-label="Slide 4"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="4"
-                    aria-label="Slide 5"></button>
+    <div class="container px-3 px-sm-3">
+        <div class="carousel-wrapper">
+            <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active"
+                        aria-current="true" aria-label="Slide 1"></button>
+                    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1"
+                        aria-label="Slide 2"></button>
+                    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2"
+                        aria-label="Slide 3"></button>
+                    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="3"
+                        aria-label="Slide 4"></button>
+                    <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="4"
+                        aria-label="Slide 5"></button>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active" data-bs-interval="4000">
+                        <img src="{{ url_for('static', filename='img/home_carousel/Buildings_along_Dihua_Street_07.23_(6).jpg') }}"
+                            class="d-block w-100" alt="迪化街">
+                    </div>
+                    <div class="carousel-item" data-bs-interval="4000">
+                        <img src="{{ url_for('static', filename='img/home_carousel/flqre0mmbiuletgz06o4.jpg') }}"
+                            class="d-block w-100" alt="九份">
+                    </div>
+                    <div class="carousel-item" data-bs-interval="4000">
+                        <img src="{{ url_for('static', filename='img/home_carousel/cb8svmjjbowajmhhtdwe.jpg') }}"
+                            class="d-block w-100" alt="九份">
+                    </div>
+                    <div class="carousel-item" data-bs-interval="4000">
+                        <img src="{{ url_for('static', filename='img/home_carousel/鹿港老街小巷07.jpg') }}" class="d-block w-100"
+                            alt="鹿港老街">
+                    </div>
+                    <div class="carousel-item" data-bs-interval="4000">
+                        <img src="{{ url_for('static', filename='img/home_carousel/45155752795_6b19681252_k_结果.jpg') }}"
+                            class="d-block w-100" alt="安平老街">
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators"
+                    data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators"
+                    data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
             </div>
-            <div class="carousel-inner">
-                <div class="carousel-item active" data-bs-interval="4000">
-                    <img src="{{ url_for('static', filename='img/home_carousel/Buildings_along_Dihua_Street_07.23_(6).jpg') }}"
-                        class="d-block w-100" alt="迪化街">
-                </div>
-                <div class="carousel-item" data-bs-interval="4000">
-                    <img src="{{ url_for('static', filename='img/home_carousel/flqre0mmbiuletgz06o4.jpg') }}"
-                        class="d-block w-100" alt="九份">
-                </div>
-                <div class="carousel-item" data-bs-interval="4000">
-                    <img src="{{ url_for('static', filename='img/home_carousel/cb8svmjjbowajmhhtdwe.jpg') }}"
-                        class="d-block w-100" alt="九份">
-                </div>
-                <div class="carousel-item" data-bs-interval="4000">
-                    <img src="{{ url_for('static', filename='img/home_carousel/鹿港老街小巷07.jpg') }}" class="d-block w-100"
-                        alt="鹿港老街">
-                </div>
-                <div class="carousel-item" data-bs-interval="4000">
-                    <img src="{{ url_for('static', filename='img/home_carousel/45155752795_6b19681252_k_结果.jpg') }}"
-                        class="d-block w-100" alt="安平老街">
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators"
-                data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators"
-                data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
-        </div>
-    </div>
 
 </body>
 
