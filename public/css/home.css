@@ -69,3 +69,43 @@
         border-radius: 50%;
     }
 }
+
+/* ==========================================
+   3. 地圖區塊 (navMap)
+   ========================================== */
+
+#navMap {
+    margin-top: 48px;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+@media (max-width: 992px) {
+    #navMap {
+        margin-top: 36px;
+        margin-bottom: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    #navMap {
+        margin-top: 28px;
+        margin-bottom: 16px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+/* ==========================================
+   4. 頁尾區塊 (Footer)
+   ========================================== */
+
+.site-footer {
+    background-color: #2C3E35;
+    color: #FAF6F0;
+    padding: 20px 0;
+    font-size: 14px;
+    margin-top: 20px;
+}
+
+
