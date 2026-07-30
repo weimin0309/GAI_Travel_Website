@@ -23,7 +23,8 @@ COL_AP_REF_SRC      = "reference_source"    # TEXT          熱門度參考資�
 # 由 Gemini API 胡謅(X)動態產生的資料，老街介紹資訊
 TABLE_ATTRACTIONS_CONTENT = "Attractions_Content"
 COL_AC_ID           = "id"                  # PK & FK [COL_A_ID]
-COL_AC_DESC         = "description"         # TEXT          介紹文
+COL_AC_INTRO        = "introduction"        # TEXT          簡介
+COL_AC_DESC         = "description"         # TEXT          詳細介紹文
 COL_AC_UPDATE_TIME  = "update_time"         # TEXT          更新時間
 
 # 圖片集，隨便找找，有空再補
@@ -64,7 +65,8 @@ def initial_database():
     cursor.execute(f'''
                     CREATE TABLE IF NOT EXISTS {TABLE_ATTRACTIONS_CONTENT} (
                         {COL_AC_ID} INTEGER PRIMARY KEY,
-                        {COL_AC_DESC} TEXT NOT NULL,
+                        {COL_AC_INTRO} TEXT NOT NULL
+                        {COL_AC_DESC} TEXT,
                         {COL_AC_UPDATE_TIME} TEXT NOT NULL,
                     FOREIGN KEY ({COL_AC_ID}) REFERENCES {TABLE_ATTRACTIONS}({COL_A_ID}) ON DELETE CASCADE
                     );
@@ -242,11 +244,11 @@ def get_all_attraction_popularities():
 # 3. Attractions_Content (老街介紹資訊) CRUD
 # ==========================================
 
-def insert_attraction_content_by_name(attraction_name, description):
+def insert_attraction_content_by_name(attraction_name, introduction, description=''):
     attraction_id = get_attractions_id(attraction_name)
-    insert_attraction_content(attraction_id, description)
+    insert_attraction_content(attraction_id, introduction, description)
 
-def insert_attraction_content(attraction_id, description):
+def insert_attraction_content(attraction_id, introduction, description):
     """新增老街詳細介紹文 (attraction_id 作為 PK & FK)"""
     update_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -255,9 +257,9 @@ def insert_attraction_content(attraction_id, description):
     cursor.execute("PRAGMA foreign_keys = ON;")
     cursor.execute(
         f'''INSERT INTO {TABLE_ATTRACTIONS_CONTENT} 
-            ({COL_AC_ID}, {COL_AC_DESC}, {COL_AC_UPDATE_TIME}) 
-            VALUES (?, ?, ?)''',
-        (attraction_id, description, update_time)
+            ({COL_AC_ID}, {COL_AC_INTRO}, {COL_AC_DESC}, {COL_AC_UPDATE_TIME}) 
+            VALUES (?, ?, ?, ?)''',
+        (attraction_id, introduction, description, update_time)
     )
     conn.commit()
     conn.close()
@@ -474,7 +476,7 @@ def initial_datas():
     # 經查詢後由 Gemini 產生再存入資料庫，不在初始化階段建立基本資料
     if (len(get_all_attraction_contents()) == 0):
         # 預設資料1：大稻埕迪化街
-        insert_attraction_content_by_name("大稻埕迪化街", 
+        insert_attraction_content_by_name("大稻埕迪化街", "台北保存最完整的歷史街區，融合閩南、仿巴洛克與洋樓建築風格。這裡曾是茶葉與南北貨樞紐，如今結合文創小店與中藥香氣，展現新舊交融的美感。",
                                           '''## 漫步大稻埕：迪化街的時光交錯與歲月拾光
 
 漫步在台北的迪化街，彷彿踏入了一條連結過去與未來的時光隧道。作為大稻埕最具代表性的歷史街區，迪化街不僅見證了台北自十九世紀以來的商貿繁榮，更是全台灣最具保存價值與人文特色的老街之一。這裡沒有高樓大廈的冰冷屏障，只有歲月沉澱出的紅磚溫潤，以及繁華落盡後依然活絡的人情采風。
@@ -521,7 +523,7 @@ def initial_datas():
 迪化街不單單是一條販售乾貨的老街，它是一本活生生的台北發展史。無論你是想尋找一道古早味美食、求得一段好姻緣，還是只想在午後獨自來一趟時光漫遊，迪化街都能以它獨有的包容力與溫暖，帶給你一次難忘的旅程。''')
 
         # 預設資料2：九份老街
-        insert_attraction_content_by_name("九份老街",
+        insert_attraction_content_by_name("九份老街", "穿梭於蜿蜒山城陡峭的石階與紅燈籠巷弄間，俯瞰深澳灣壯麗海景。九份保有豐富的採金歷史韻味，香濃芋圓與草仔粿更是不可錯過的經典美味。",
                                           '''# 霧隱金山：九份老街的歲月繁華與燈火拾光
 
 座落於新北市瑞芳區山腰上的九份，是一座被太平洋海風與漫天雲霧溫柔包圍的璀璨山城。從清領時期的小漁村、日治時期的「黃金山城」，到如今名揚國際的旅遊勝地，九份以其獨特的階梯巷弄、濃厚的歷史底蘊與迷人的晝夜風華，持續向世人訴說著一段段跨越世紀的採金傳奇。這裡沒有繁華都市的嘈雜喧囂，只有歲月沉澱出的紅磚青石，以及山海交會處獨有的浪漫情懷。
@@ -577,7 +579,7 @@ def initial_datas():
 無論是尋訪昔日金礦產業的歷史軌跡、細細品嚐古早味懷舊美食，還是單純想找個角落遠眺山海風光，九份老街總能以它最溫暖的燈火與獨特的溫情，等待著每一位前來拾光的旅人。''')
 
         # 預設資料3：鹿港老街
-        insert_attraction_content_by_name("鹿港老街",
+        insert_attraction_content_by_name("鹿港老街", "閩南古厝與紅磚曲巷完整留存，沿途貫穿天后宮與龍山寺等國定古蹟。穿梭於九曲巷、半邊井與摸乳巷之間，古鎮兩百年的歲月沉澱與人文采風歷歷在目。",
                                           '''# 意樓春深與古巷拾光：鹿港老街的千年風華
 
 座落於彰化平原西北側的鹿港，曾是台灣清領時期繁華一時的商貿重鎮。「一府二鹿三艋舺」的盛名，輝煌地記錄了鹿港作為港口采風與商業樞紐的黃金歲月。如今，雖然昔日港口的泥沙淤積讓繁華的海運盛況歸於平靜，但隨處可見的紅磚古厝、傳統廟宇、曲折巷弄與傳統手工藝，依然靜靜地訴說著這座歷史古鎮兩百年來的歲月沉澱與人文采風。
@@ -632,7 +634,7 @@ def initial_datas():
 從巍峨古樸的廟宇建築，到充滿故事的曲折巷弄；從百年傳承的古早糕餅，到濃厚的人情風貌，鹿港老街以其沉穩而溫潤的歷史底蘊，隨時歡迎每一位尋訪歲月軌跡的旅人前來感受台灣老街的獨特魅力。''')
 
         # 預設資料4：安平老街
-        insert_attraction_content_by_name("安平老街",
+        insert_attraction_content_by_name("安平老街", "號稱「台灣第一街」，鄰近熱蘭遮城，保存清代古厝格局與獨特的劍獅辟邪文化。隨處可見蝦餅、牛肉湯與蜜餞等經典府城美食，古蹟與海風交織極具魅力。",
                                           '''## 歷史與海風的交織：安平老街的府城采風與歲月拾光
 
 位於台南安平的安平老街（又稱延平街），被譽為「台灣第一街」。十七世紀初，荷蘭人在此建立熱蘭遮城，隨後漢人聚落逐漸形成，開啟了台灣近現代商業與港口貿易的璀璨序幕。漫步在安平老街的紅磚道上，斑駁的牆面與曲折的巷弄間，依然流淌著跨越近四百年的歷史韻味與濃郁的府城人情采風。
@@ -668,6 +670,60 @@ def initial_datas():
 * 適合族群 ：歷史文化愛好者、攝影玩家、親子同遊以及喜愛古早味小吃的采風饕客。
 
 安平老街不僅僅是一處熱鬧的觀光商圈，更是台灣歷史起點的縮影。無論是尋覓一座歲月沉澱的劍獅、品嚐一口懷舊的美食，還是單純在午後夕陽下漫步古巷，安平老街都能以它獨有的溫潤與包容，帶給每一位旅人一趟深刻且難忘的時光之旅。''')
+
+        #其他景點的預設資料，僅有卡片用的介紹短文，沒有介紹用的正文
+        insert_attraction_content_by_name("金山老街（金包里老街）", "位於新北金山，又稱包里老街。保留清代傳統街屋樣貌，以廟口鴨肉與地瓜特產聞名，是北海岸兼具歷史人文與美食小吃的人氣旅遊熱點。")
+        insert_attraction_content_by_name("淡水老街（金色水岸）", "沿著淡水河畔漫步，欣賞金黃落日交織的絕美海景。老街匯聚百年阿給、魚丸與鐵蛋等在地名產，洋溢著清代開港通商留下的異國懷舊風情。")
+        insert_attraction_content_by_name("崁仔頂老街", "基隆最具代表性的深夜魚市場，起源於清代崁仔頂街。每當深夜燈火通明，拍賣聲此起彼起，展現北台灣最在地、最熱絡的海鮮交易采風。")
+        # insert_attraction_content_by_name("九份老街", "")
+        # insert_attraction_content_by_name("大稻埕迪化街", "")
+        insert_attraction_content_by_name("十分老街", "全球知名的放天燈勝地，老街與平溪線鐵路相鄰相依，呈現「火車門前過」的獨特景觀，漫步其中能感受濃厚的懷舊鐵道與祈福文化。")
+        insert_attraction_content_by_name("剝皮寮老街", "位在台北萬華，保存清代與日治時期的街屋建築與亭仔腳，斑駁紅磚牆交織歷史軌跡，現為融合展覽與文化資產保存的特色文創街區。")
+        insert_attraction_content_by_name("雙溪老街", "坐落於雙溪渡口旁，昔日為茶葉與礦產轉運樞紐。老街保留古樸的中藥房與林益和堂等歷史建築，漫步其間能體會山城特有的寧靜與悠閒。")
+        insert_attraction_content_by_name("平溪老街", "順山勢而建的懷舊小鎮，傳統石板路沿溪蜿蜒，可近距離感受鐵道穿梭鎮上的獨特風貌，充斥著古早味柑仔店與溫暖的人情味。")
+        insert_attraction_content_by_name("菁桐老街", "平溪鐵路支線的終點站，曾是黑金礦業重鎮。保存完好的日式木造車站與石底大坑遺址，瀰漫著濃厚的黑金歲月與日式懷舊風情。")
+        insert_attraction_content_by_name("深坑老街", "濃濃紅磚拱廊展現閩南建築風格，以聞名遐邇的深坑豆腐料理吸引無數饕客。走進古香古色的街巷，能品嚐豆腐冰淇淋並體驗悠閒的百年茶鄉風華。")
+        insert_attraction_content_by_name("石碇老街", "以獨特的「吊腳樓」與不見天街建築聞名，懸空於溪床上的建造工藝令人稱奇。老街保有原始靜謐的步調，美味的手工豆腐料理更是造訪時的熱門首選。")
+        insert_attraction_content_by_name("鶯歌老街", "台灣著名的陶瓷之都，古樸的石板路兩旁林立著各式精美陶藝小店與歷史老窯。遊客不僅能捏陶手作體驗 DIY，還能感受濃厚的工藝文化氛圍。")
+        insert_attraction_content_by_name("富岡老街", "因鐵道設站而興起的客家小鎮，老街上留存著日治時期洗石子巴洛克洋樓「呂家聲洋樓」。漫步其中能感受寧靜懷舊的鐵道風情與樸實客家文化。")
+        insert_attraction_content_by_name("坪林老街", "位於翡翠水庫水源保護區的文山包種茶鄉，老街保留古樸的石造房屋與傳統茶莊。走進山林沿著北勢溪漫步，品嚐清香茶餐與享受寧靜的慢活時光。")
+        insert_attraction_content_by_name("三峽老街", "全台保存極為完整的巴洛克風格紅磚洋樓街區，精美拱廊與雕刻令人驚豔。搭配熱騰騰的在地名產金牛角麵包，交織出兼具視覺與味覺的古蹟之旅。")
+        insert_attraction_content_by_name("大溪老街", "擁有一整排雕刻極為華麗的仿巴洛克風格立面建築，紀錄昔日大漢溪航運繁榮歷史。享用名揚全台的大溪豆干與碗粿，是深度體驗桃園人文采風的必訪景點。")
+        insert_attraction_content_by_name("湖口老街", "新竹極具代表性的巴洛克式磚造建築群，街道兩側展現對稱精美立面與拱廊，伴隨清香客家美食與古樸街廓，深具客家聚落文化魅力。")
+        insert_attraction_content_by_name("烏來老街", "充滿濃郁泰雅族原住民風情的山林老街，街上林立著烤山豬肉香腸與小米酒等在地美食。順遊烏來瀑布與台車，體驗溫泉與自然交織的舒壓小旅行。")
+        insert_attraction_content_by_name("頭城老街", "被譽為「開蘭第一街」，街區融合清代閩南紅磚與日治時期昭和現代主義建築。漫步於古色古香的石板路上，能深刻感受宜蘭最早開發小鎮的繁華與滄桑。")
+        insert_attraction_content_by_name("三坑老街", "保留最原始客家聚落型態的「龍潭第一街」，街尾的黑黑洗衣衫坑展現早期生活智慧。這裡步調悠閒，古樸紅磚牆與傳統客家麻糬交織出濃濃鄉土情懷。")
+        insert_attraction_content_by_name("內灣老街", "位於內灣支線鐵道終點的山城老街，充滿濃厚的客家風情與懷舊漫畫采風。品嚐香噴噴的野薑花粽與客家擂茶，再欣賞懷舊的內灣戲院，十分療癒。")
+        insert_attraction_content_by_name("北埔老街", "曾是客家墾拓重鎮，老街短短數百公尺內密度極高地保留了金廣福公館、慈天宮等一級古蹟。造訪此地必喝一碗香濃手工擂茶，細品古樸的客家人文歷史。")
+        insert_attraction_content_by_name("利澤簡老街", "昔日宜蘭溪南地區的河港商埠，街上的永安宮為在地信仰中心。充滿懷舊閩南建築與水鄉歷史韻味，適合靜心感受昔日港邊歲月。")
+        insert_attraction_content_by_name("南庄老街", "走進充滿客家與原住民文化的山城，桂花巷兩旁小吃林立，桂花冰與手工麵極具特色。順遊洗衫坑與懷舊南庄郵局，體驗幽靜蜿蜒的古巷漫步樂趣。")
+        insert_attraction_content_by_name("汶水老街", "進入泰安溫泉的交通樞紐，保留早期客家聚落風貌。街上曬豬膽肝與手工草莓香腸等在地客家特色美食，充滿樸實濃郁的客家風情。")
+        insert_attraction_content_by_name("洗水坑豆腐街", "又名清安豆腐街，因優質山泉水造就清甜豆腐而聞名。街上林立各式手工豆腐小吃，是前往泰安泡湯前不可錯過的美食盛宴。")
+        insert_attraction_content_by_name("金門模範街", "興建於 1924 年，融合紅磚洋樓與日本大正時期巴洛克拱圈建築風格。街廓排列整齊有序，是金門最具代表性且繁華極具特色的老街。")
+        insert_attraction_content_by_name("梧棲老街", "台中沿海古老的港口街區，保存朝元宮與老樟木建築，漫步於紅磚巷弄間可探訪傳統餅店與海線歷史，感受台中港灣風華。")
+        insert_attraction_content_by_name("南屯老街", "台中市最早發展的聚落之一，又稱犁頭店街。街區緊鄰三級古蹟萬和宮，充滿傳統打鐵店與麻芛文化，呈現極濃郁的犁頭店采風。")
+        # insert_attraction_content_by_name("鹿港老街", "")
+        insert_attraction_content_by_name("集集老街", "因鐵路集集支線而興盛，周邊圍繞著綠色隧道與古樸車站。老街融合樟腦林業歷史與古早味小吃，是南投充滿綠意與鐵道記憶的景點。")
+        insert_attraction_content_by_name("延平老街（西螺）", "延平路上留存一整排風格獨特的 Art Deco 幾何與巴洛克建築立面，展現昔日濁水溪畔繁華。走訪傳統醬油醬缸廠與品嚐九層疊麻糬，極具懷舊采風。")
+        insert_attraction_content_by_name("太平老街（斗六）", "全長約 600 公尺，雲林最具代表性的巴洛克風格建築群。日治時期興建的精美山牆與幾何圖騰立面完好保存，展現華麗優雅的建築美學。")
+        insert_attraction_content_by_name("北港老街", "以國定古蹟朝天宮為信仰中心，周邊老街香火鼎盛、人潮絡繹不絕。街上林立著數十年老店，大餅、麻油與花生糖等古早味名產交織出濃厚的台灣傳統人情味。")
+        insert_attraction_content_by_name("馬公中央老街", "澎湖歷史最悠久的街區，紅磚踩踏鋪路與四眼井相互輝映。巷弄曲折充滿古樸離島風情，是探訪澎湖開發歷史與文創工藝的核心起點。")
+        insert_attraction_content_by_name("奮起湖老街", "阿里山森林鐵路的中繼站，也是全台灣海拔最高的懷舊老街。老街依山而建，著名的高山鐵路便當、香氣濃郁的草仔粿與傳統檜木工藝，吸引無數山林遊客。")
+        insert_attraction_content_by_name("菁寮老街", "因紀錄片《無米樂》與台劇熱播而爆紅，保留清代與日治時期的古厝、鐘表店與嫁妝街風貌，展現極為道地且親切的南臺灣農村人文。")
+        insert_attraction_content_by_name("鹽水老街", "以蜂炮盛會與月津港節聞名全台，街區保存八角樓等清代木造與磚造建築，蘊含豐厚的鹽水古港歷史與節慶文化采風。")
+        insert_attraction_content_by_name("關山老街", "台東最具懷舊氛圍的小鎮街區，保有大量日式木造官舍與舊關山驛。棋盤式的街廓與寧靜的花東縱谷風光交織出恬淡舒心的悠閒節奏。")
+        insert_attraction_content_by_name("新化老街", "曾為台南山區農產集散地，整齊劃一的巴洛克風格洗石子山牆令人驚豔。街上雕花細緻多變，融合老餅舖與傳統美食，彰顯昔日商號繁華。")
+        # insert_attraction_content_by_name("安平老街", "")
+        insert_attraction_content_by_name("神農街", "台南保存最完整的清代清代條仔厝街區，夜晚紅燈籠亮起時別具復古氛圍。老屋改造的文創小店、酒吧與咖啡館錯落其間，是感受府城慢活夜魅力的最佳去處。")
+        insert_attraction_content_by_name("美濃老街", "高雄客家文化的精神核心，又稱永安老街。周邊保存完整的客家夥房與敬字亭，漫步其間可品嚐客家粄條、體驗油紙傘工藝與深厚人文。")
+        insert_attraction_content_by_name("旗山老街", "曾是香蕉產業重鎮，老街保留了全台獨一無二的拱圈亭仔腳石拱廊與石造洋樓。品嚐著名的香蕉冰沙、香蕉蛋糕與各式在地小吃，展現出高屏平原的熱情采風。")
+        insert_attraction_content_by_name("潮州老街", "位於屏東潮州核心地帶，周邊彙聚著名的燒冷冰、戲曲故事館與日式建築園區。老街展現豐富的人文底蘊與在地特色美食采風。")
+        insert_attraction_content_by_name("恆春老街", "圍繞著台灣保存最完整的古光復古城牆發展，老街充滿南台灣悠閒步調。綠豆蒜冰品與在地海鮮美食林立，更是電影《海角七號》阿嘉的家所在地，懷舊感十足。")
+
+        # ？？ 勝興老街 圍繞著百年歷史純木造「勝興車站」發展的老街，充滿舊山線鐵道懷舊氣息。沿街能品嚐客家小吃與擂茶，是鐵道迷與文青遊客極為喜愛的休閒勝地。
+        # ？？ 水里車埕老街 被譽為「最後的火車站」，山谷間環繞著日式木造建築與貯木池。老街重現昔日林木業繁榮盛況，漫步於環湖步道與老街，感受如隱世桃花源般的寧靜美好。
+        # ？？ 三鳳老街 南台灣規模最大的南北貨集中市場，歷史悠久，擁有「北迪化、南中街」之美譽。街區上方加蓋雨棚，年節時期張燈結綵、人潮洶湧，充滿道地的傳統府城采風。
+    # end of if (len(get_all_attraction_contents()) == 0)
 
     # Attractions_Images
     # 人工查詢圖片再補充，不在初始化階段建立基本資料

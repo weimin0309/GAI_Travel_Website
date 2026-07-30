@@ -1,5 +1,6 @@
 import os
-from flask import Flask, render_template, request, jsonify
+import json
+from flask import Flask, render_template, request, jsonify, abort
 from dotenv import load_dotenv
 import google.generativeai as genai
 
@@ -15,26 +16,108 @@ if not GEMINI_API_KEY:
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel("gemini-3.5-flash")
 
+# 前台頁面
 
 @app.route("/")
 def index():
+    # DONE
     return render_template("landing_page.html")
 
 @app.route("/home")
 def home():
+    # TODO 地圖索引或連結功能，暫時放棄，時間不夠
     return render_template("home.html", active_page="home")
 
-@app.route("/introduction")
-def intro():
+# MEMO:
+# 「老街故事」（active_page="intro"）會直接 get_list 列出完整列表
+# 「搜尋景點」（active_page="search"）則會先出現搜尋框，透過 query_attraction 取得結果再渲染到頁面上的列表，所以兩者是共用列表元件的
+# （各景點的詳細介紹文章傳入 navbar 的也是 active_page="intro"）
+
+@app.route("/attractions/list", methods=["GET"])
+def attractions_list():
+    # TODO 從 query_list 取得列表，將列表內容依序填入 templates/components/card.html，顯示在頁面上
+    # TODO 頁面需要能選擇依照緯度（從北到南）、熱門度、景點名稱、縣市名稱進行排序，且會進行列表分頁，可以選擇每個分頁的顯示數量
+    # TODO 搜尋功能
+    return abort(501)
+
+@app.route("/api/attractions/list", methods=["GET"])
+def get_list():
+    # TODO 回傳完整的景點列表，包含景點名稱、城市或地區、分類（固定為老街）、圖片（可能為空）、簡短介紹、緯度、熱門度
+    return abort(501) # jsonify({"status": "success", "data": []})
+
+@app.route("/attractions/query", methods=["GET"])
+def query_attraction():
+    # TODO 依照傳入的關鍵字搜尋所有資料庫，回傳到 attractions
+    keyword = request.args.get('keyword', type=str)
+    return abort(501)
+
+@app.route("/api/attractions/query", methods=["GET"])
+def query_attraction():
+    # TODO 依照傳入的關鍵字搜尋所有資料庫，回傳到 attractions
+    keyword = request.args.get('keyword', type=str)
+    return abort(501) # jsonify({"status": "success", "data": []})
+
+@app.route("/attractions/<int:attraction_id>", methods=["GET"])
+def attraction_detail(attraction_id):
+    # TODO 將資料庫的內文填充到 intro.html 中，目前只有佔位樣板
+    # TODO intro.html 改名為 attractions_description.html
     return render_template("intro.html")
 
-@app.route("/gemini")
+@app.route("/api/attractions/new", methods=["POST"])
+def write_introduction():
+    # TODO 如果要進入的頁面沒有介紹文，透過 gemini API 產生一個內文，寫入 DB，再回傳給前端
+    # prompt: 請產生一段安平老街的旅遊介紹文章，約一千字左右，以 markdown 格式寫作。只回覆文章內容，不包含其他文字（問候、詢問意見等等）
+    return abort(501)
+
+# 後臺系統
+
+@app.route("/admin", methods=["GET"])
+def admin_list():
+	# TODO 景點資料一覽，直接以表格列出景點基本資料
+	# 有一個獨立的新增按鈕，每筆資料有各自的刪除與修改按鈕
+	# 刪除前要先確認
+	# 沒時間了先不做批量刪除
+	return abort(501)
+
+@app.route("/admin/create/<int:attraction_id>", methods=["GET"])
+def admin_create(attraction_id):
+	# TODO 新增景點詳細內容，上傳圖片（這個先不做）
+	# TODO 要做資料驗證才能上傳，資料驗證另外寫個驗證器模組，不要寫在這裡
+	return abort(501)
+
+@app.route("/api/admin/create/<int:attraction_id>", methods=["POST"])
+def admin_api_create(attraction_id):
+	# TODO 上傳資料
+	return abort(501)
+
+@app.route("/admin/update/<int:attraction_id>", methods=["GET"])
+def admin_update(attraction_id):
+	# TODO 編輯景點詳細內容，上傳圖片（這個先不做）
+	# TODO 要做資料驗證才能上傳，資料驗證另外寫個驗證器模組，不要寫在這裡
+	return abort(501)
+
+@app.route("/api/admin/update/<int:attraction_id>", methods=["PUT"])
+def admin_api_update(attraction_id):
+	# TODO 上傳資料
+	return abort(501)
+
+@app.route("/api/admin/delete/<int:attraction_id>", methods=["DELETE"])
+def admin_api_delete(attraction_id):
+	# TODO 編輯景點詳細內容，上傳圖片（這個先不做）
+	# TODO 要做資料驗證才能上傳，資料驗證另外寫個驗證器模組，不要寫在這裡
+	return abort(501)
+
+# TODO：以下內容如果之後有空的話再做，先把基本功能和評審要點完成
+# 1. 新增圖片、設定圖片在文章中的位置，此功能目前還沒有規劃，所以 Attractions_Images table 其實會是空的
+# 2. 依據熱門度或者頁面點擊量（另外統計）來建立統計圖表（對應到目前放棄的要點 B3，不在原本規劃中）
+
+# Test Page
+@app.route("/gemini/test", methods=["GET"])
 def gemini_test():
     return render_template("gemini_test.html")
 
-
-@app.route("/chat", methods=["POST"])
-def chat():
+@app.route("/gemini/chat", methods=["POST"])
+def gemini_chat():
     data = request.get_json()
     user_message = data.get("message", "").strip()
 
