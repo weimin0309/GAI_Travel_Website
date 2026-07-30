@@ -65,7 +65,7 @@ def initial_database():
     cursor.execute(f'''
                     CREATE TABLE IF NOT EXISTS {TABLE_ATTRACTIONS_CONTENT} (
                         {COL_AC_ID} INTEGER PRIMARY KEY,
-                        {COL_AC_INTRO} TEXT NOT NULL
+                        {COL_AC_INTRO} TEXT NOT NULL,
                         {COL_AC_DESC} TEXT,
                         {COL_AC_UPDATE_TIME} TEXT NOT NULL,
                     FOREIGN KEY ({COL_AC_ID}) REFERENCES {TABLE_ATTRACTIONS}({COL_A_ID}) ON DELETE CASCADE
@@ -268,7 +268,7 @@ def update_attraction_content_by_name(attraction_name, description):
     attraction_id = get_attractions_id(attraction_name)
     update_attraction_content(attraction_id, description)
 
-def update_attraction_content(attraction_id, description):
+def update_attraction_content(attraction_id, introduction, description):
     """更新老街詳細介紹文與更新時間"""
     update_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -276,9 +276,9 @@ def update_attraction_content(attraction_id, description):
     cursor = conn.cursor()
     cursor.execute(
         f'''UPDATE {TABLE_ATTRACTIONS_CONTENT} 
-            SET {COL_AC_DESC} = ?, {COL_AC_UPDATE_TIME} = ? 
+            SET {COL_AC_INTRO} = ?, {COL_AC_DESC} = ?, {COL_AC_UPDATE_TIME} = ? 
             WHERE {COL_AC_ID} = ?''',
-        (description, update_time, attraction_id)
+        (introduction, description, update_time, attraction_id)
     )
     conn.commit()
     conn.close()

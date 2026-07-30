@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>景點管理</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 850px;
+            margin: 32px auto;
+            padding: 0 16px;
+            background: #faf6f0;
+            color: #26352e
+        }
+
+        form {
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 5px;
+            font-weight: 600
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 4px
+        }
+
+        textarea {
+            min-height: 130px
+        }
+
+        button,
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 9px 14px;
+            border: 0;
+            border-radius: 5px;
+            background: #2c3e35;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            margin-right: 8px
+        }
+
+        .hint {
+            color: #68756e
+        }
+    </style>
+</head>
+
+<body>
+    <h1>{{ '新增景點' if mode == 'create' else ('新增介紹資料' if mode == 'create-details' else '編輯景點') }}</h1>
+    <form id="form">
+        {% set a = record.attraction if record else {} %}
+        {% set c = record.content if record else {} %}
+        {% set p = record.popularity if record else {} %}
+        {% if mode != 'create-details' %}
+
+        <!-- 基本資料 -->
+        <label>景點名稱</label>
+        <input name="name" required value="{{ a.attraction_name|default('') }}">
+
+        <label>地點</label>
+        <input name="location" required value="{{ a.location|default('') }}">
+
+        <label>緯度</label>
+        <input name="latitude" type="number" step="any" required value="{{ a.latitude|default('') }}">
+
+        <label>經度</label>
+        <input name="longitude" type="number" step="any" required value="{{ a.longitude|default('') }}">{% endif %}
+
+        <!-- 進階介紹資料 -->
+        <label>簡介／介紹</label>
+        <textarea name="introduction" {% if mode=='update' %}required{% endif %}>{{ c.introduction|default('') }}</textarea>
+
+        <label>詳細內容（可使用 Markdown）</label>
+        <textarea name="description">{{ c.description|default('') }}</textarea>
+
+        <label>熱門指標（1–5，可留空）</label>
+        <input name="indicator" type="number" min="1" max="5" value="{{ p.indicator|default('') }}">
+
+        <label>熱門度文字</label>
+        <input name="popularity" value="{{ p.popularity|default('') }}">
+
+        <label>資料時間</label>
+        <input name="reference_time" value="{{ p.reference_time|default('') }}">
+
+        <label>資料來源</label>
+        <input name="reference_source" value="{{ p.reference_source|default('') }}">
+
+        <p class="hint">熱門度四個欄位需一起填寫，或全部留空。</p>
+
+        <a href="{{ url_for('admin_list') }}">返回</a>
+        <button type="submit">儲存</button>
+    </form>
+    <script>
+    const form = document.querySelector('#form');
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+
+        Object.keys(data).forEach(k => {
+            if (data[k] === '')
+                delete data[k]
+            });
+
+        const url = {{
+            url_for('admin_api_create_attraction') | tojson if mode == 'create' else (url_for('admin_api_create', attraction_id = a.id) | tojson if mode == 'create-details' else url_for('admin_api_update', attraction_id = a.id) | tojson)
+        }};
+
+        const method = {{'POST'| tojson if mode != 'update' else 'PUT' | tojson }};
+        
+        const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+
+        const result = await r.json();
+
+        if (r.ok)
+            location.href = {{ url_for('admin_list') | tojson }};
+        else
+            alert(result.message || '儲存失敗')
+    });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>後台管理</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 16px;
+            color: #26352e
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left
+        }
+
+        th {
+            background: #eef3ef
+        }
+
+        a,
+        button {
+            padding: 7px 11px;
+            border: 0;
+            border-radius: 5px;
+            background: #2c3e35;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            margin-right: 5px
+        }
+
+        body {
+            background: #faf6f0
+        }
+
+        .danger {
+            background: #a33
+        }
+    </style>
+</head>
+
+<body>
+    <h1>景點後台管理</h1>
+    <p><a href="{{ url_for('admin_create_new') }}">新增景點</a></p>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>景點名稱</th>
+                <th>地點</th>
+                <th>介紹</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}<tr>
+                <td>{{ record.attraction.id }}</td>
+                <td>{{ record.attraction.attraction_name }}</td>
+                <td>{{ record.attraction.location }}</td>
+                <td>{{ '已有' if record.content else '未建立' }}</td>
+                <td><a href="{{ url_for('admin_update', attraction_id=record.attraction.id) }}">編輯</a><a
+                        href="{{ url_for('admin_create', attraction_id=record.attraction.id) }}">補介紹</a><button
+                        class="danger" onclick="removeAttraction({{ record.attraction.id }})">刪除</button></td>
+            </tr>
+            {% else %}<tr>
+                <td colspan="5">目前沒有景點資料</td>
+            </tr>{% endfor %}</tbody>
+    </table>
+    <script>
+        async function removeAttraction(id) {
+            if (!confirm('確定刪除此景點及其相關資料？'))
+                return;
+            const r = await fetch(`/api/admin/delete/${id}`, { method: 'DELETE' });
+            if (r.ok)
+                location.reload();
+            else
+                alert((await r.json()).message || '刪除失敗')
+        }
+    </script>
+</body>
+
+</html>

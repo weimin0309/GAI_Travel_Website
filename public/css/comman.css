@@ -1,0 +1,36 @@
+/* ==========================================
+專案色彩與全域變數定義
+========================================== */
+:root {
+    --color-primary: #2C3E35;
+    /* 深綠色主調 */
+    --color-accent: #D49A3B;
+    /* 復古金/黃橘色 */
+    --color-bg-paper: #FAF6F0;
+    /* 米白老紙色 */
+    --color-text-main: #2B2B2B;
+    /* 主要內文深灰 */
+    --color-text-muted: #666666;
+    /* 次要文字中灰 */
+    --color-card-bg: #FFFFFF;
+    /* 卡片底色 */
+    --font-serif: 'Noto Serif TC', serif;
+    --font-sans: 'Noto Sans TC', sans-serif;
+    --shadow-sm: 0 4px 12px rgba(44, 62, 53, 0.08);
+    --shadow-hover: 0 12px 24px rgba(44, 62, 53, 0.16);
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--color-bg-paper);
+    font-family: var(--font-sans);
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+}
