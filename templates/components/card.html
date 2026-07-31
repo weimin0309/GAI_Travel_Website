@@ -1,34 +1,23 @@
-<!-- 卡片區域要加 <div class="card-grid"> -->
-<!-- 使用卡片的頁面要加 <link rel="stylesheet" href="{{ url_for('static', filename='css/comman.css') }}"> -->
-<!-- 使用卡片的頁面要加 <link rel="stylesheet" href="{{ url_for('static', filename='css/card.css') }}"> -->
-
-<article class="attraction-card" onclick="location.href='#';">
-    <div class="card-image-container">
-        <img src="" alt="迪化街老街" class="card-image">
-        <!-- 如果資料庫中找不到圖片，請改用 img/gemini-house.svg -->
-        <span class="card-category-badge">老街</span>
-    </div>
-    <div class="card-body">
-        <div class="card-location">
-            <svg viewBox="0 0 24 24">
-                <path
-                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-            </svg>
-            台北市 ‧ 大同區
+<article class="attraction-card">
+    <a class="card-link" href="{{ url_for('attraction_detail', attraction_id=attraction.id) }}" aria-label="查看{{ attraction.attraction_name }}介紹">
+        <div class="card-image-container">
+            {% if attraction.cover_image %}
+            <img src="{{ url_for('static', filename=attraction.cover_image) }}" alt="{{ attraction.attraction_name }}" class="card-image">
+            {% else %}
+            <img src="{{ url_for('static', filename='img/gemini-house.svg') }}" alt="{{ attraction.attraction_name }}" class="card-image card-image-placeholder">
+            {% endif %}
+            {% if attraction.indicator %}<span class="card-category-badge">熱門度 {{ attraction.indicator }}/5</span>{% endif %}
         </div>
-        <h3 class="card-title">迪化街老街</h3>
-        <p class="card-description">
-            漫步在大稻埕的迪化街，彷彿踏入時光隧道。街區保存了清代閩南式店屋、日治巴洛克風格立面與現代主義建築，融合南北貨、傳統中藥與新興文創空間。
-        </p>
-        <div class="card-footer">
-            <span class="card-more-btn">
-                查看詳情
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M5 12h14M12 5l7 7-7 7" />
+        <div class="card-body">
+            <p class="card-location">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
                 </svg>
-            </span>
+                {{ attraction.location }}
+            </p>
+            <h2 class="card-title">{{ attraction.attraction_name }}</h2>
+            <p class="card-description">{{ attraction.introduction or '更多景點資訊即將補上。' }}</p>
+            <span class="card-more-btn">查看介紹 <span aria-hidden="true">→</span></span>
         </div>
-    </div>
+    </a>
 </article>
-
-<!-- 對應卡片區域要加 </div> -->

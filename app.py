@@ -14,11 +14,10 @@ database.ensure_database()
 
 # Configure Gemini API
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY is not set in .env file")
-
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel("gemini-3.5-flash")
+model = None
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+    model = genai.GenerativeModel("gemini-3.5-flash")
 
 # 前台頁面
 
@@ -38,36 +37,70 @@ def home():
 
 @app.route("/attractions/list", methods=["GET"])
 def attractions_list():
-    # TODO 從 query_list 取得列表，將列表內容依序填入 templates/components/card.html，顯示在頁面上
-    # TODO 頁面需要能選擇依照緯度（從北到南）、熱門度、景點名稱、縣市名稱進行排序，且會進行列表分頁，可以選擇每個分頁的顯示數量
-    return abort(501)
+    return render_template(
+        "attractions_list.html",
+        attractions=database.get_public_attractions(),
+        keyword="",
+        active_page="introduction",
+    )
 
 @app.route("/api/attractions/list", methods=["GET"])
 def get_list():
-    # TODO 回傳完整的景點列表，包含景點名稱、城市或地區、分類（固定為老街）、圖片（可能為空）、簡短介紹、緯度、熱門度
-    return abort(501) # jsonify({"status": "success", "data": []})
+    return jsonify({"status": "success", "data": database.get_public_attractions()})
 
 @app.route("/attractions/query", methods=["GET"])
 def query_attraction():
-    # TODO 初始狀態僅有搜尋列，隱藏搜尋結果
-    # TODO 依照傳入的關鍵字交給 /api/attractions/query，接收搜尋結果，渲染到頁面列表
-    keyword = request.args.get('keyword', type=str)
-    return abort(501)
+    keyword = (request.args.get("keyword", type=str) or "").strip()
+    return render_template(
+        "attractions_list.html",
+        attractions=database.get_public_attractions(keyword) if keyword else [],
+        keyword=keyword,
+        active_page="search",
+    )
 
 @app.route("/api/attractions/query", methods=["GET"])
 def api_query_attraction():
-    # TODO 依照傳入的關鍵字搜尋所有資料庫，搜尋範圍包括景點名稱（COL_A_NAME）、地區名稱（COL_A_LOCATION）、介紹短文（COL_AC_INTRO）、介紹長文（COL_AC_DESC），然後回傳給前端
-    keyword = request.args.get('keyword', type=str)
-    return abort(501) # jsonify({"status": "success", "data": []})
+    # 依照傳入的關鍵字搜尋所有資料庫，搜尋範圍包括景點名稱（COL_A_NAME）、地區名稱（COL_A_LOCATION）、介紹短文（COL_AC_INTRO）、介紹長文（COL_AC_DESC），然後回傳給前端
+    keyword = (request.args.get("keyword", type=str) or "").strip()
+    return jsonify({
+        "status": "success",
+        "keyword": keyword,
+        "data": database.get_public_attractions(keyword) if keyword else [],
+    })
 
 @app.route("/attractions/<int:attraction_id>", methods=["GET"])
 def attraction_detail(attraction_id):
-    # TODO 將資料庫的內文（COL_AC_DESC）填充到 intro.html 中，目前只有佔位樣板文章
-    return render_template("attraction_description.html")
+    attraction = database.get_public_attraction(attraction_id)
+    if attraction is None:
+        abort(404)
+    return render_template(
+        "attraction_description.html", attraction=attraction, active_page="introduction"
+    )
 
 @app.route("/api/attractions/new", methods=["POST"])
 def write_introduction():
-    # TODO 如果要進入的頁面沒有介紹文，透過 gemini API 產生一個內文，寫入 DB，再回傳給前端
+    if model is None:
+        return jsonify({"status": "error", "message": "Gemini API is not configured"}), 503
+    payload = _payload()
+    try:
+        attraction_id = int(payload.get("attraction_id"))
+    except (TypeError, ValueError):
+        return jsonify({"status": "error", "message": "attraction_id is required"}), 400
+    attraction = database.get_public_attraction(attraction_id)
+    if attraction is None:
+        abort(404)
+    prompt = (
+        "請以繁體中文為以下台灣景點撰寫約 500 字的旅遊介紹，使用 Markdown，"
+        "內容須客觀、避免捏造資訊，並包含適合的參訪提醒。\n"
+        f"景點：{attraction['attraction_name']}\n地點：{attraction['location']}\n"
+        f"既有簡介：{attraction.get('introduction') or '無'}"
+    )
+    try:
+        description = model.generate_content(prompt).text.strip()
+        database.save_attraction_description(attraction_id, description)
+    except Exception as exc:
+        return jsonify({"status": "error", "message": str(exc)}), 502
+    return jsonify({"status": "success", "data": database.get_public_attraction(attraction_id)})
     # prompt: 請產生一段安平老街的旅遊介紹文章，約一千字左右，以 markdown 格式寫作。只回覆文章內容，不包含其他文字（問候、詢問意見等等）
     return abort(501)
 

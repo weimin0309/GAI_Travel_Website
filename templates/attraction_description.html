@@ -1,111 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-TW">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>拾光之旅 景點介紹 - 地名</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ attraction.attraction_name }}｜時光漫遊</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap"
-        rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-wEmeIV1mKuiNpC+IOBjI7aAzPcEZeedi5yW5f2yOq55WWLwNGmvvx4Um1vskeMj0" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-p34f1UUtsS3wqzfto5wAAmdvj+osOnFyQFpp4Ua3gs/ZVWx6oOypYoCJhGGScy+8"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <link rel=" stylesheet" href="{{ url_for('static', filename='css/intro.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/attractions.css') }}">
 </head>
-
 <body>
     {% include 'components/navbar.html' %}
-
-    <div class="container">
-        <div class="search-box">
-            <input type="text" id="nameInput" value="welcome" placeholder="輸入名稱 (例如: welcome)">
-            <button onclick="fetchMarkdownContent()">查詢並渲染</button>
+    <main class="detail-page">
+        <a class="back-link" href="{{ url_for('attractions_list') }}">← 返回景點導覽</a>
+        <header class="detail-heading">
+            <p class="eyebrow">{{ attraction.location }}</p>
+            <h1>{{ attraction.attraction_name }}</h1>
+            <p>{{ attraction.introduction or '探索這座景點的故事與迷人風景。' }}</p>
+        </header>
+        {% if attraction.images %}
+        <section class="detail-gallery" aria-label="{{ attraction.attraction_name }}照片">
+            {% for image in attraction.images %}<img src="{{ url_for('static', filename=image) }}" alt="{{ attraction.attraction_name }}照片 {{ loop.index }}">{% endfor %}
+        </section>
+        {% endif %}
+        <div class="detail-layout">
+            <article class="detail-content">
+                {% for paragraph in (attraction.description or attraction.introduction or '詳細介紹即將補上。').split('\n') if paragraph.strip() %}
+                <p>{{ paragraph }}</p>
+                {% endfor %}
+            </article>
+            <aside class="detail-aside">
+                <h2>景點資訊</h2>
+                <dl>
+                    <div><dt>地點</dt><dd>{{ attraction.location }}</dd></div>
+                    {% if attraction.indicator %}<div><dt>熱門度</dt><dd>{{ attraction.indicator }} / 5</dd></div>{% endif %}
+                    {% if attraction.reference_time %}<div><dt>資料時間</dt><dd>{{ attraction.reference_time }}</dd></div>{% endif %}
+                </dl>
+                {% if attraction.latitude is not none and attraction.longitude is not none %}
+                <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ attraction.latitude }},{{ attraction.longitude }}">在地圖中開啟</a>
+                {% endif %}
+            </aside>
         </div>
-
-        <div id="markdown-output">點擊按鈕獲取內容...</div>
-    </div>
-
+    </main>
     {% include 'components/footer.html' %}
 </body>
-
-<script>
-    async function fetchMarkdownContent() {
-        const name = document.getElementById('nameInput').value.trim();
-        const outputDiv = document.getElementById('markdown-output');
-
-        if (!name) {
-            alert('請輸入名稱！');
-            return;
-        }
-
-        outputDiv.innerHTML = '載入中...';
-
-        try {
-            // 發送 GET 請求，帶上 URL 參數 ?name=...
-            const response = await fetch(`/api/get-content?name=${encodeURIComponent(name)}`);
-            const data = await response.json();
-
-            if (data.success) {
-                // 使用 marked.js 將 raw markdown 解析成 HTML 字串
-                const parsedHtml = marked.parse(data.content);
-
-                // 渲染到畫面上
-                outputDiv.innerHTML = parsedHtml;
-            } else {
-                outputDiv.innerHTML = `<span style="color: red;">${data.message}</span>`;
-            }
-        } catch (error) {
-            console.error('Fetch 錯誤:', error);
-            outputDiv.innerHTML = '<span style="color: red;">網路錯誤或伺服器異常</span>';
-        }
-    }
-
-    const outputDiv = document.getElementById('markdown-output');
-
-    // 使用 marked.js 將 raw markdown 解析成 HTML 字串
-    const parsedHtml = marked.parse(
-`### 漫步大稻埕：迪化街的時光交錯與歲月拾光
-
-漫步在台北的迪化街，彷彿踏入了一條連結過去與未來的時光隧道。作為大稻埕最具代表性的歷史街區，迪化街不僅見證了台北自十九世紀以來的商貿繁榮，更是全台最具保存價值與人文特色的老街之一。
-
----
-
-#### 🏛️ 經典建築與歷史底蘊
-
-迪化街的建築風貌豐富多樣，走在紅磚鋪設的街區中，可以欣賞到四種不同時期的建築風格：
-
-1. **閩南式店屋**：斜屋頂與紅瓦磚牆，呈現樸實寧靜的早期聚落聚態。
-2. **洋樓式樣**：融合西式拱門與裝飾，展現清末開港通商後的異國風情。
-3. **仿巴洛克風格**：繁複華麗的花草雕飾與洗石子立面，象徵日治時期日漸興旺的商業實力。
-4. **現代主義**：簡潔俐落的幾何線條，紀錄了戰後簡約實用的建築思潮。
-
-老街上的**霞海城隍廟**更是香火鼎盛，吸引無數求取良緣與平安的遊客前來虔誠膜拜，為這條商業老街增添了濃厚的信仰文化與人情味。
-
----
-
-#### 🍵 傳統商貿與文青新思潮
-
-昔日以南北貨、中藥材及布匹交易聞名的迪化街，如今在保留傳統產業基底的同時，也融入了豐富的現代文創活力：
-
-* **傳統老字號**：乾貨香氣與中藥鋪的木質櫃檯，依然保留著最道地的大稻埕生活氣息。
-* **文青選品與藝文空間**：獨立咖啡館、工藝手作店與特色展演空間隱身於天井天井與進深長條型的古厝之中，讓人在細品咖啡香的同時，能近距離感受歷史建築的空間韻味。
-
----
-
-#### 💡 旅遊建議資訊
-
-* **所在縣市**：台北市大同區
-* **推薦路線**：從捷運北門站或大橋頭站出發，沿著迪化街一段漫步，順遊永樂市場、霞海城隍廟，最後延伸至大稻埕碼頭欣賞夕陽夜景。
-* **適合族群**：攝影愛好者、歷史文化探索者、文青慢活漫遊者與美食饕客。`);
-
-    // 渲染到畫面上
-    outputDiv.innerHTML = parsedHtml;
-</script>
-
 </html>

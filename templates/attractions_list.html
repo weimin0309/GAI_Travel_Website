@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>景點導覽｜時光漫遊</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/attractions.css') }}">
+</head>
+<body>
+    {% include 'components/navbar.html' %}
+    <main class="attractions-page">
+        <header class="page-heading">
+            <p class="eyebrow">EXPLORE TAIWAN</p>
+            <h1>{% if active_page == 'search' %}搜尋景點{% else %}景點導覽{% endif %}</h1>
+            <p>收藏值得慢慢走讀的台灣風景與故事。</p>
+        </header>
+        <form class="search-form" action="{{ url_for('query_attraction') }}" method="get">
+            <label for="keyword">依名稱、地點或介紹搜尋</label>
+            <div>
+                <input id="keyword" name="keyword" value="{{ keyword }}" placeholder="Search a place or keyword" autocomplete="off">
+                <button type="submit">搜尋</button>
+            </div>
+        </form>
+        {% if active_page == 'search' %}
+        <p class="result-count">{% if keyword %}Results for {{ keyword }}: {{ attractions|length }}{% else %}Enter a keyword to search.{% endif %}</p>
+        {% else %}
+        <p class="result-count">共 {{ attractions|length }} 個景點</p>
+        {% endif %}
+        <section class="card-grid" aria-live="polite">
+            {% for attraction in attractions %}
+                {% include 'components/card.html' %}
+            {% else %}
+                <p class="empty-state">找不到符合的景點，換個關鍵字試試看。</p>
+            {% endfor %}
+        </section>
+    </main>
+    {% include 'components/footer.html' %}
+</body>
+</html>

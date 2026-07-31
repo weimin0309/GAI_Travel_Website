@@ -322,6 +322,73 @@ def get_all_attractions():
     return rows
 
 
+def _public_attraction_rows(keyword=None):
+    """Return presentation-ready attraction data for the public site."""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    try:
+        clauses, params = [], []
+        if keyword:
+            pattern = f"%{keyword.strip()}%"
+            clauses.append(
+                f"(a.{COL_A_NAME} LIKE ? OR a.{COL_A_LOCATION} LIKE ? OR "
+                f"COALESCE(c.{COL_AC_INTRO}, '') LIKE ? OR COALESCE(c.{COL_AC_DESC}, '') LIKE ?)"
+            )
+            params.extend([pattern] * 4)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = conn.execute(
+            f"""SELECT a.{COL_A_ID}, a.{COL_A_NAME}, a.{COL_A_LOCATION},
+                       a.{COL_A_LATITUDE}, a.{COL_A_LONGTITUDE},
+                       c.{COL_AC_INTRO}, c.{COL_AC_DESC}, c.{COL_AC_UPDATE_TIME},
+                       p.{COL_AP_INDICATOR}, p.{COL_AP_POPULARITY},
+                       p.{COL_AP_REF_TIME}, p.{COL_AP_REF_SRC}
+                FROM {TABLE_ATTRACTIONS} a
+                LEFT JOIN {TABLE_ATTRACTIONS_CONTENT} c ON c.{COL_AC_ID} = a.{COL_A_ID}
+                LEFT JOIN {TABLE_ATTRACTIONS_POPULARITY} p ON p.{COL_AP_ID} = a.{COL_A_ID}
+                {where} ORDER BY a.{COL_A_NAME} COLLATE NOCASE""",
+            params,
+        ).fetchall()
+        images = conn.execute(
+            f"SELECT {COL_AI_AID}, {COL_AI_PATH} FROM {TABLE_ATTRACTIONS_IMAGES} "
+            f"ORDER BY {COL_AI_AID}, {COL_AI_ORDER}, {COL_AI_ID}"
+        ).fetchall()
+    finally:
+        conn.close()
+    image_map = {}
+    for image in images:
+        image_map.setdefault(image[COL_AI_AID], []).append(image[COL_AI_PATH])
+    result = []
+    for row in rows:
+        item = dict(row)
+        item["images"] = image_map.get(item[COL_A_ID], [])
+        item["cover_image"] = item["images"][0] if item["images"] else None
+        result.append(item)
+    return result
+
+
+def get_public_attractions(keyword=None):
+    return _public_attraction_rows(keyword)
+
+
+def get_public_attraction(attraction_id):
+    return next((item for item in _public_attraction_rows() if item[COL_A_ID] == attraction_id), None)
+
+
+def save_attraction_description(attraction_id, description):
+    """Save an AI-generated description without putting SQL in a route."""
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        cursor = conn.execute(
+            f"UPDATE {TABLE_ATTRACTIONS_CONTENT} SET {COL_AC_DESC} = ?, "
+            f"{COL_AC_UPDATE_TIME} = datetime('now', 'localtime') WHERE {COL_AC_ID} = ?",
+            (description, attraction_id),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
 # ==========================================
 # 2. Attractions_Popularity (老街人氣資料) CRUD
 # ==========================================
