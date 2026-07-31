@@ -1,15 +1,16 @@
 import os
-import sqlite3
 
 from flask import Flask, abort, jsonify, render_template, request
 from dotenv import load_dotenv
 import google.generativeai as genai
 
 import database
+from validator import validate_admin_data
 
 load_dotenv()
 
 app = Flask(__name__, static_folder="public", static_url_path="/public")
+database.ensure_database()
 
 # Configure Gemini API
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -23,7 +24,6 @@ model = genai.GenerativeModel("gemini-3.5-flash")
 
 @app.route("/")
 def index():
-    # DONE
     return render_template("landing_page.html")
 
 @app.route("/home")
@@ -74,101 +74,20 @@ def write_introduction():
 
 # 後臺系統
 
-def _admin_record(attraction_id):
-    conn = sqlite3.connect(database.DB_NAME)
-    conn.row_factory = sqlite3.Row
-    try:
-        attraction = conn.execute("SELECT * FROM Attractions WHERE id = ?", (attraction_id,)).fetchone()
-        if attraction is None:
-            return None
-        content = conn.execute("SELECT * FROM Attractions_Content WHERE id = ?", (attraction_id,)).fetchone()
-        popularity = conn.execute("SELECT * FROM Attractions_Popularity WHERE id = ?", (attraction_id,)).fetchone()
-        images = conn.execute(
-            "SELECT * FROM Attractions_Images WHERE attraction_id = ? ORDER BY display_order, id",
-            (attraction_id,),
-        ).fetchall()
-        return {
-            "attraction": dict(attraction),
-            "content": dict(content) if content else None,
-            "popularity": dict(popularity) if popularity else None,
-            "images": [dict(image) for image in images],
-        }
-    finally:
-        conn.close()
-
-
 def _payload():
     return request.get_json(silent=True) or request.form.to_dict()
 
 
-def _required(payload, key):
-    value = str(payload.get(key, "")).strip()
-    if not value:
-        raise ValueError(f"{key} is required")
-    return value
-
-
-def _attraction_values(payload):
-    name, location = _required(payload, "name"), _required(payload, "location")
-    try:
-        latitude, longitude = float(payload.get("latitude")), float(payload.get("longitude"))
-    except (TypeError, ValueError):
-        raise ValueError("latitude and longitude must be numbers")
-    if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
-        raise ValueError("latitude or longitude is out of range")
-    return name, location, latitude, longitude
-
-
-def _save_details(attraction_id, payload):
-    conn = sqlite3.connect(database.DB_NAME)
-    try:
-        if "introduction" in payload or "description" in payload:
-            introduction = _required(payload, "introduction")
-            description = str(payload.get("description", "")).strip()
-            exists = conn.execute("SELECT 1 FROM Attractions_Content WHERE id = ?", (attraction_id,)).fetchone()
-            if exists:
-                conn.execute(
-                    "UPDATE Attractions_Content SET introduction = ?, description = ?, update_time = datetime('now','localtime') WHERE id = ?",
-                    (introduction, description, attraction_id),
-                )
-            else:
-                conn.execute(
-                    "INSERT INTO Attractions_Content (id, introduction, description, update_time) VALUES (?, ?, ?, datetime('now','localtime'))",
-                    (attraction_id, introduction, description),
-                )
-        if {"indicator", "popularity", "reference_time", "reference_source"} & set(payload):
-            try:
-                indicator = int(payload.get("indicator"))
-            except (TypeError, ValueError):
-                raise ValueError("indicator must be an integer from 1 to 5")
-            if not 1 <= indicator <= 5:
-                raise ValueError("indicator must be an integer from 1 to 5")
-            values = (indicator, _required(payload, "popularity"), _required(payload, "reference_time"), _required(payload, "reference_source"), attraction_id)
-            exists = conn.execute("SELECT 1 FROM Attractions_Popularity WHERE id = ?", (attraction_id,)).fetchone()
-            if exists:
-                conn.execute(
-                    "UPDATE Attractions_Popularity SET indicator = ?, popularity = ?, reference_time = ?, reference_source = ? WHERE id = ?",
-                    values,
-                )
-            else:
-                conn.execute(
-                    "INSERT INTO Attractions_Popularity (id, indicator, popularity, reference_time, reference_source) VALUES (?, ?, ?, ?, ?)",
-                    (attraction_id, *values[:-1]),
-                )
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
+def _validated_payload():
+    errors, data = validate_admin_data(_payload())
+    return errors, data
 
 
 @app.route("/admin")
 def admin_list():
     # 景點資料一覽，直接以表格列出景點基本資料
     # 沒時間了先不做批量刪除
-    records = [_admin_record(row[0]) for row in database.get_all_attractions()]
-    return render_template("admin.html", records=records)
+    return render_template("admin.html", records=database.get_admin_records())
 
 
 @app.route("/admin/create")
@@ -176,43 +95,23 @@ def admin_create_new():
     return render_template("admin_form.html", record=None, mode="create")
 
 
-@app.route("/admin/create/<int:attraction_id>", methods=["GET"])
-def admin_create(attraction_id):
-    # 新增景點詳細內容
-	# TODO 上傳圖片（這個先不做）
-	# TODO 要做資料驗證才能上傳，資料驗證另外寫個驗證器模組，不要寫在這裡
-    record = _admin_record(attraction_id)
-    if record is None:
-        abort(404)
-    return render_template("admin_form.html", record=record, mode="create-details")
-
-
 @app.route("/api/admin/create", methods=["POST"])
-def admin_api_create_attraction():
+def admin_api_create():
+    errors, data = _validated_payload()
+    if errors:
+        return jsonify({"status": "error", "errors": errors, "message": "資料驗證失敗"}), 400
     try:
-        attraction_id = database.insert_attraction(*_attraction_values(_payload()))
-    except (ValueError, sqlite3.IntegrityError) as exc:
-        return jsonify({"status": "error", "message": str(exc)}), 400
-    return jsonify({"status": "success", "data": _admin_record(attraction_id)}), 201
-
-
-@app.route("/api/admin/create/<int:attraction_id>", methods=["POST"])
-def admin_api_create(attraction_id):
-    if _admin_record(attraction_id) is None:
-        abort(404)
-    try:
-        _save_details(attraction_id, _payload())
-    except (ValueError, sqlite3.IntegrityError) as exc:
-        return jsonify({"status": "error", "message": str(exc)}), 400
-    return jsonify({"status": "success", "data": _admin_record(attraction_id)})
+        attraction_id = database.create_admin_record(data)
+    except Exception as exc:
+        return jsonify({"status": "error", "errors": [str(exc)], "message": "儲存失敗"}), 400
+    return jsonify({"status": "success", "message": "新增成功", "data": database.get_admin_record(attraction_id)}), 201
 
 
 @app.route("/admin/update/<int:attraction_id>", methods=["GET"])
 def admin_update(attraction_id):
     # 編輯景點詳細內容
 	# TODO 上傳圖片（這個先不做）
-	# TODO 要做資料驗證才能上傳，資料驗證另外寫個驗證器模組，不要寫在這裡
-    record = _admin_record(attraction_id)
+    record = database.get_admin_record(attraction_id)
     if record is None:
         abort(404)
     return render_template("admin_form.html", record=record, mode="update")
@@ -221,24 +120,23 @@ def admin_update(attraction_id):
 @app.route("/api/admin/update/<int:attraction_id>", methods=["PUT"])
 def admin_api_update(attraction_id):
     # 上傳資料
-    if _admin_record(attraction_id) is None:
+    if database.get_admin_record(attraction_id) is None:
         abort(404)
-    payload = _payload()
+    errors, data = _validated_payload()
+    if errors:
+        return jsonify({"status": "error", "errors": errors, "message": "資料驗證失敗"}), 400
     try:
-        if {"name", "location", "latitude", "longitude"} <= set(payload):
-            database.update_attraction(attraction_id, *_attraction_values(payload))
-        _save_details(attraction_id, payload)
-    except (ValueError, sqlite3.IntegrityError) as exc:
-        return jsonify({"status": "error", "message": str(exc)}), 400
-    return jsonify({"status": "success", "data": _admin_record(attraction_id)})
+        database.update_admin_record(attraction_id, data)
+    except Exception as exc:
+        return jsonify({"status": "error", "errors": [str(exc)], "message": "更新失敗"}), 400
+    return jsonify({"status": "success", "message": "更新成功", "data": database.get_admin_record(attraction_id)})
 
 
 @app.route("/api/admin/delete/<int:attraction_id>", methods=["DELETE"])
 def admin_api_delete(attraction_id):
-    if _admin_record(attraction_id) is None:
+    if not database.delete_admin_record(attraction_id):
         abort(404)
-    database.delete_attraction(attraction_id)
-    return jsonify({"status": "success", "message": "attraction deleted"})
+    return jsonify({"status": "success", "message": "刪除成功"})
 
 # TODO：以下內容如果之後有空的話再做，先把基本功能和評審要點完成
 # 1. 新增圖片、設定圖片在文章中的位置，此功能目前還沒有規劃，所以 Attractions_Images table 其實會是空的
@@ -259,8 +157,7 @@ def gemini_chat():
 
     try:
         response = model.generate_content(user_message)
-        reply = response.text
-        return jsonify({"reply": reply})
+        return jsonify({"reply": response.text})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

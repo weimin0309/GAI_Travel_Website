@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>景點管理</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         body {
             font-family: system-ui, sans-serif;
@@ -61,12 +62,11 @@
 </head>
 
 <body>
-    <h1>{{ '新增景點' if mode == 'create' else ('新增介紹資料' if mode == 'create-details' else '編輯景點') }}</h1>
+    <h1>{{ '新增景點' if mode == 'create' else '編輯景點' }}</h1>
+    {% set a = record.attraction if record else {} %}
+    {% set c = record.content if record else {} %}
+    {% set p = record.popularity if record else {} %}
     <form id="form">
-        {% set a = record.attraction if record else {} %}
-        {% set c = record.content if record else {} %}
-        {% set p = record.popularity if record else {} %}
-        {% if mode != 'create-details' %}
 
         <!-- 基本資料 -->
         <label>景點名稱</label>
@@ -75,62 +75,78 @@
         <label>地點</label>
         <input name="location" required value="{{ a.location|default('') }}">
 
-        <label>緯度</label>
-        <input name="latitude" type="number" step="any" required value="{{ a.latitude|default('') }}">
-
-        <label>經度</label>
-        <input name="longitude" type="number" step="any" required value="{{ a.longitude|default('') }}">{% endif %}
+        <label>緯度（選填）</label>
+        <input name="latitude" type="number" step="any" value="{{ a.latitude|default('') }}">
+        
+        <label>經度（選填）</label>
+        <input name="longitude" type="number" step="any" value="{{ a.longitude|default('') }}">
 
         <!-- 進階介紹資料 -->
-        <label>簡介／介紹</label>
-        <textarea name="introduction" {% if mode=='update' %}required{% endif %}>{{ c.introduction|default('') }}</textarea>
+        <label>簡介</label>
+        <textarea name="introduction" required>{{ c.introduction|default('') }}</textarea>
 
-        <label>詳細內容（可使用 Markdown）</label>
+        <label>詳細內容（選填，填寫時至少 500 字，可使用 Markdown）</label>
         <textarea name="description">{{ c.description|default('') }}</textarea>
-
-        <label>熱門指標（1–5，可留空）</label>
+        
+        <label>熱門指標（選填，1～5）</label>
         <input name="indicator" type="number" min="1" max="5" value="{{ p.indicator|default('') }}">
-
-        <label>熱門度文字</label>
+        
+        <label>熱門度文字（選填）</label>
         <input name="popularity" value="{{ p.popularity|default('') }}">
-
-        <label>資料時間</label>
+        
+        <label>資料時間（選填）</label>
         <input name="reference_time" value="{{ p.reference_time|default('') }}">
 
-        <label>資料來源</label>
+        <label>資料來源（選填）</label>
         <input name="reference_source" value="{{ p.reference_source|default('') }}">
 
-        <p class="hint">熱門度四個欄位需一起填寫，或全部留空。</p>
+        <p class="hint">熱門度四個欄位若填寫，必須全部填寫。</p>
 
         <a href="{{ url_for('admin_list') }}">返回</a>
         <button type="submit">儲存</button>
     </form>
     <script>
-    const form = document.querySelector('#form');
-    form.addEventListener('submit', async e => {
-        e.preventDefault();
-        const data = Object.fromEntries(new FormData(form));
+        const form = document.querySelector('#form');
+        const url = {{ url_for('admin_api_create') | tojson if mode == 'create' else url_for('admin_api_update', attraction_id = a.id) | tojson }};
+        const method = {{ 'POST' | tojson if mode == 'create' else 'PUT' | tojson }};
 
-        Object.keys(data).forEach(k => {
-            if (data[k] === '')
-                delete data[k]
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            
+            const data = Object.fromEntries(new FormData(form));
+
+            Object.keys(data).forEach(k => {
+                if (data[k].trim() === '')
+                    delete data[k]
             });
 
-        const url = {{
-            url_for('admin_api_create_attraction') | tojson if mode == 'create' else (url_for('admin_api_create', attraction_id = a.id) | tojson if mode == 'create-details' else url_for('admin_api_update', attraction_id = a.id) | tojson)
-        }};
+            try {
+                const r = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await r.json();
+                
+                if (!r.ok) {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: '儲存失敗',
+                        text: (result.errors || [result.message || '儲存失敗']).join('\n') });
+                        return
+                }
 
-        const method = {{'POST'| tojson if mode != 'update' else 'PUT' | tojson }};
-        
-        const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-
-        const result = await r.json();
-
-        if (r.ok)
-            location.href = {{ url_for('admin_list') | tojson }};
-        else
-            alert(result.message || '儲存失敗')
-    });
+                await Swal.fire({
+                    icon: 'success',
+                    title: result.message || '儲存成功', confirmButtonText: '確定'
+                });
+                
+                window.location.href = {{ url_for('admin_list') | tojson }};
+            } catch (error) {
+                Swal.fire({ icon: 'error', title: '連線失敗', text: '無法連線到後端，請稍後再試' });
+            }
+        });
     </script>
 </body>
 

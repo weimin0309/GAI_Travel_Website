@@ -16,7 +16,7 @@
             <li><a href="{{ url_for('home') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">首頁</a>
             </li>
             <li><a href="{{ url_for('home') }}#navMap" class="nav-link {% if active_page == 'map#navMap' %}active{% endif %}">地圖導覽</a></li>
-            <li><a href="{{ url_for('intro') }}" class="nav-link {% if active_page == 'introduction' %}active{% endif %}">老街故事</a></li>
+            <li><a href="{{ url_for('attractions_list') }}" class="nav-link {% if active_page == 'introduction' %}active{% endif %}">老街故事</a></li>
             <li><a href="#" class="nav-link {% if active_page == 'search' %}active{% endif %}">搜尋景點</a></li>
         </ul>
     </div>

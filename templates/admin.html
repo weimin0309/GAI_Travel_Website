@@ -11,7 +11,8 @@
             max-width: 1200px;
             margin: 32px auto;
             padding: 0 16px;
-            color: #26352e
+            color: #26352e;
+            background: #faf6f0
         }
 
         table {
@@ -43,10 +44,6 @@
             margin-right: 5px
         }
 
-        body {
-            background: #faf6f0
-        }
-
         .danger {
             background: #a33
         }
@@ -67,28 +64,30 @@
             </tr>
         </thead>
         <tbody>
-            {% for record in records %}<tr>
+            {% for record in records %}
+            <tr>
                 <td>{{ record.attraction.id }}</td>
                 <td>{{ record.attraction.attraction_name }}</td>
                 <td>{{ record.attraction.location }}</td>
                 <td>{{ '已有' if record.content else '未建立' }}</td>
-                <td><a href="{{ url_for('admin_update', attraction_id=record.attraction.id) }}">編輯</a><a
-                        href="{{ url_for('admin_create', attraction_id=record.attraction.id) }}">補介紹</a><button
-                        class="danger" onclick="removeAttraction({{ record.attraction.id }})">刪除</button></td>
+                <td>
+                    <a href="{{ url_for('admin_update', attraction_id=record.attraction.id) }}">編輯</a>
+                    <button class="danger" onclick="removeAttraction({{ record.attraction.id }})">刪除</button>
+                </td>
             </tr>
             {% else %}<tr>
                 <td colspan="5">目前沒有景點資料</td>
             </tr>{% endfor %}</tbody>
     </table>
     <script>
-        async function removeAttraction(id) {
-            if (!confirm('確定刪除此景點及其相關資料？'))
-                return;
-            const r = await fetch(`/api/admin/delete/${id}`, { method: 'DELETE' });
-            if (r.ok)
-                location.reload();
-            else
-                alert((await r.json()).message || '刪除失敗')
+    async function removeAttraction(id) {
+        if (!confirm('確定刪除此景點及其相關資料？'))
+            return;
+        const r = await fetch(`/api/admin/delete/${id}`, { method: 'DELETE' });
+        if (r.ok)
+            location.reload();
+        else
+            alert((await r.json()).message || '刪除失敗')
         }
     </script>
 </body>

@@ -88,6 +88,151 @@ def initial_database():
     conn.close()
 
 
+def ensure_database():
+    """Create the schema and migrate coordinates to nullable fields."""
+    initial_database()
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        columns = {row[1]: row for row in conn.execute(f"PRAGMA table_info({TABLE_ATTRACTIONS})")}
+        if columns and (columns[COL_A_LATITUDE][3] or columns[COL_A_LONGTITUDE][3]):
+            conn.execute("PRAGMA foreign_keys = OFF")
+            conn.execute("BEGIN")
+            conn.execute(f"""CREATE TABLE {TABLE_ATTRACTIONS}_new (
+                {COL_A_ID} INTEGER PRIMARY KEY AUTOINCREMENT,
+                {COL_A_NAME} TEXT NOT NULL,
+                {COL_A_LOCATION} TEXT NOT NULL,
+                {COL_A_LATITUDE} REAL,
+                {COL_A_LONGTITUDE} REAL
+            )""")
+            conn.execute(f"INSERT INTO {TABLE_ATTRACTIONS}_new SELECT * FROM {TABLE_ATTRACTIONS}")
+            conn.execute(f"DROP TABLE {TABLE_ATTRACTIONS}")
+            conn.execute(f"ALTER TABLE {TABLE_ATTRACTIONS}_new RENAME TO {TABLE_ATTRACTIONS}")
+            conn.commit()
+            conn.execute("PRAGMA foreign_keys = ON")
+    finally:
+        conn.close()
+
+
+def _admin_record_query(conn, attraction_id):
+    conn.row_factory = sqlite3.Row
+    attraction = conn.execute(
+        f"SELECT * FROM {TABLE_ATTRACTIONS} WHERE {COL_A_ID} = ?", (attraction_id,)
+    ).fetchone()
+    if attraction is None:
+        return None
+    content = conn.execute(
+        f"SELECT * FROM {TABLE_ATTRACTIONS_CONTENT} WHERE {COL_AC_ID} = ?", (attraction_id,)
+    ).fetchone()
+    popularity = conn.execute(
+        f"SELECT * FROM {TABLE_ATTRACTIONS_POPULARITY} WHERE {COL_AP_ID} = ?", (attraction_id,)
+    ).fetchone()
+    images = conn.execute(
+        f"SELECT * FROM {TABLE_ATTRACTIONS_IMAGES} WHERE {COL_AI_AID} = ? ORDER BY {COL_AI_ORDER}, {COL_AI_ID}",
+        (attraction_id,),
+    ).fetchall()
+    return {"attraction": dict(attraction), "content": dict(content) if content else None,
+            "popularity": dict(popularity) if popularity else None,
+            "images": [dict(image) for image in images]}
+
+
+def get_admin_record(attraction_id):
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        return _admin_record_query(conn, attraction_id)
+    finally:
+        conn.close()
+
+
+def get_admin_records():
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        return [_admin_record_query(conn, row[0]) for row in get_all_attractions()]
+    finally:
+        conn.close()
+
+
+def _save_admin_details(conn, attraction_id, data):
+    introduction = data["introduction"]
+    description = data.get("description")
+    content_exists = conn.execute(
+        f"SELECT 1 FROM {TABLE_ATTRACTIONS_CONTENT} WHERE {COL_AC_ID} = ?", (attraction_id,)
+    ).fetchone()
+    if content_exists:
+        conn.execute(
+            f"UPDATE {TABLE_ATTRACTIONS_CONTENT} SET {COL_AC_INTRO} = ?, {COL_AC_DESC} = ?, {COL_AC_UPDATE_TIME} = datetime('now','localtime') WHERE {COL_AC_ID} = ?",
+            (introduction, description, attraction_id),
+        )
+    else:
+        conn.execute(
+            f"INSERT INTO {TABLE_ATTRACTIONS_CONTENT} ({COL_AC_ID}, {COL_AC_INTRO}, {COL_AC_DESC}, {COL_AC_UPDATE_TIME}) VALUES (?, ?, ?, datetime('now','localtime'))",
+            (attraction_id, introduction, description),
+        )
+
+    popularity_fields = ("indicator", "popularity", "reference_time", "reference_source")
+    if all(data.get(field) is not None for field in popularity_fields):
+        popularity_exists = conn.execute(
+            f"SELECT 1 FROM {TABLE_ATTRACTIONS_POPULARITY} WHERE {COL_AP_ID} = ?", (attraction_id,)
+        ).fetchone()
+        values = tuple(data[field] for field in popularity_fields) + (attraction_id,)
+        if popularity_exists:
+            conn.execute(
+                f"UPDATE {TABLE_ATTRACTIONS_POPULARITY} SET {COL_AP_INDICATOR} = ?, {COL_AP_POPULARITY} = ?, {COL_AP_REF_TIME} = ?, {COL_AP_REF_SRC} = ? WHERE {COL_AP_ID} = ?",
+                values,
+            )
+        else:
+            conn.execute(
+                f"INSERT INTO {TABLE_ATTRACTIONS_POPULARITY} ({COL_AP_ID}, {COL_AP_INDICATOR}, {COL_AP_POPULARITY}, {COL_AP_REF_TIME}, {COL_AP_REF_SRC}) VALUES (?, ?, ?, ?, ?)",
+                (attraction_id, *values[:-1]),
+            )
+
+
+def create_admin_record(data):
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        cursor = conn.execute(
+            f"INSERT INTO {TABLE_ATTRACTIONS} ({COL_A_NAME}, {COL_A_LOCATION}, {COL_A_LATITUDE}, {COL_A_LONGTITUDE}) VALUES (?, ?, ?, ?)",
+            (data["name"], data["location"], data.get("latitude"), data.get("longitude")),
+        )
+        attraction_id = cursor.lastrowid
+        _save_admin_details(conn, attraction_id, data)
+        conn.commit()
+        return attraction_id
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def update_admin_record(attraction_id, data):
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute(
+            f"UPDATE {TABLE_ATTRACTIONS} SET {COL_A_NAME} = ?, {COL_A_LOCATION} = ?, {COL_A_LATITUDE} = ?, {COL_A_LONGTITUDE} = ? WHERE {COL_A_ID} = ?",
+            (data["name"], data["location"], data.get("latitude"), data.get("longitude"), attraction_id),
+        )
+        _save_admin_details(conn, attraction_id, data)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def delete_admin_record(attraction_id):
+    conn = sqlite3.connect(DB_NAME)
+    try:
+        conn.execute("PRAGMA foreign_keys = ON")
+        cursor = conn.execute(f"DELETE FROM {TABLE_ATTRACTIONS} WHERE {COL_A_ID} = ?", (attraction_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        conn.close()
+
+
 # ==========================================
 # 1. Attractions (老街主要資料) CRUD
 # ==========================================
