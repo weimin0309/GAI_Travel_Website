@@ -32,15 +32,14 @@ def home():
     return render_template("home.html", active_page="home")
 
 # MEMO:
-# 「老街故事」（active_page="intro"）會直接 get_list 列出完整列表
+# 「老街故事」（active_page="introduction"）會直接 get_list 列出完整列表
 # 「搜尋景點」（active_page="search"）則會先出現搜尋框，透過 query_attraction 取得結果再渲染到頁面上的列表，所以兩者是共用列表元件的
-# （各景點的詳細介紹文章傳入 navbar 的也是 active_page="intro"）
+# （各景點的詳細介紹文章傳入 navbar 的也是 active_page="introduction"）
 
 @app.route("/attractions/list", methods=["GET"])
 def attractions_list():
     # TODO 從 query_list 取得列表，將列表內容依序填入 templates/components/card.html，顯示在頁面上
     # TODO 頁面需要能選擇依照緯度（從北到南）、熱門度、景點名稱、縣市名稱進行排序，且會進行列表分頁，可以選擇每個分頁的顯示數量
-    # TODO 搜尋功能
     return abort(501)
 
 @app.route("/api/attractions/list", methods=["GET"])
@@ -50,21 +49,21 @@ def get_list():
 
 @app.route("/attractions/query", methods=["GET"])
 def query_attraction():
-    # TODO 依照傳入的關鍵字搜尋所有資料庫，回傳到 attractions
+    # TODO 初始狀態僅有搜尋列，隱藏搜尋結果
+    # TODO 依照傳入的關鍵字交給 /api/attractions/query，接收搜尋結果，渲染到頁面列表
     keyword = request.args.get('keyword', type=str)
     return abort(501)
 
 @app.route("/api/attractions/query", methods=["GET"])
 def api_query_attraction():
-    # TODO 依照傳入的關鍵字搜尋所有資料庫，回傳到 attractions
+    # TODO 依照傳入的關鍵字搜尋所有資料庫，搜尋範圍包括景點名稱（COL_A_NAME）、地區名稱（COL_A_LOCATION）、介紹短文（COL_AC_INTRO）、介紹長文（COL_AC_DESC），然後回傳給前端
     keyword = request.args.get('keyword', type=str)
     return abort(501) # jsonify({"status": "success", "data": []})
 
 @app.route("/attractions/<int:attraction_id>", methods=["GET"])
 def attraction_detail(attraction_id):
-    # TODO 將資料庫的內文填充到 intro.html 中，目前只有佔位樣板
-    # TODO intro.html 改名為 attractions_description.html
-    return render_template("intro.html")
+    # TODO 將資料庫的內文（COL_AC_DESC）填充到 intro.html 中，目前只有佔位樣板文章
+    return render_template("attraction_description.html")
 
 @app.route("/api/attractions/new", methods=["POST"])
 def write_introduction():

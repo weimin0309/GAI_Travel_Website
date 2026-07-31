@@ -362,4 +362,16 @@ def datas():
     # end of if (len(get_all_attraction_contents()) == 0)
 
     # Attractions_Images
-    # 人工查詢圖片再補充，不在初始化階段建立基本資料
+    # 先用首頁輪播的圖片頂一下
+    pos1 = db.get_attractions_id("大稻埕迪化街")
+    db.insert_attraction_image(pos1, 1, "img/home_carousel/Buildings_along_Dihua_Street_07.23_(6).jpg")
+
+    pos2 = db.get_attractions_id("九份老街")
+    db.insert_attraction_image(pos2, 1, "img/home_carousel/flqre0mmbiuletgz06o4.jpg")
+    db.insert_attraction_image(pos2, 2, "img/home_carousel/cb8svmjjbowajmhhtdwe.jpg")
+
+    pos3 = db.get_attractions_id("鹿港老街")
+    db.insert_attraction_image(pos3, 1, "img/home_carousel/鹿港老街小巷07.jpg")
+
+    pos4 = db.get_attractions_id("安平老街")
+    db.insert_attraction_image(pos4, 1, "img/home_carousel/45155752795_6b19681252_k_结果.jpg")
