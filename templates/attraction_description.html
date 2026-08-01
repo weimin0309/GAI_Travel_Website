@@ -42,9 +42,42 @@
     {% include 'components/footer.html' %}
     <script>
         const markdownOutput = document.getElementById('markdown-output');
-        const markdownContent = {{ (attraction.description or attraction.introduction or '') | tojson }};
+        const markdownContent = {{ (attraction.description or '') | tojson }};
+        const attractionId = {{ attraction.id | tojson }};
+        const writeIntroductionUrl = {{ url_for('write_introduction') | tojson }};
 
-        markdownOutput.innerHTML = marked.parse(markdownContent);
+        function renderMarkdown(content) {
+            markdownOutput.innerHTML = marked.parse(content);
+        }
+
+        async function loadDescription() {
+            if (markdownContent.trim()) {
+                renderMarkdown(markdownContent);
+                return;
+            }
+
+            markdownOutput.textContent = '詳細介紹正在生成中，請稍候…';
+
+            try {
+                const response = await fetch(writeIntroductionUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ attraction_id: attractionId }),
+                });
+                const payload = await response.json();
+
+                if (!response.ok || payload.status !== 'success' || !payload.data.description) {
+                    throw new Error(payload.message || '無法建立詳細介紹。');
+                }
+
+                renderMarkdown(payload.data.description);
+            } catch (error) {
+                console.error('Failed to generate attraction description:', error);
+                markdownOutput.textContent = '詳細介紹暫時無法建立，請稍後再試。';
+            }
+        }
+
+        loadDescription();
     </script>
 </body>
 </html>
