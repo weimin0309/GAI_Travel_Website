@@ -58,6 +58,22 @@ body{
     cursor:pointer;
 }
 
+/*
+ * Keep the parallax artwork at its 1200px rendering size on smaller
+ * screens.  This preserves each image's height and crops its left/right
+ * edges instead of shrinking the layers apart.  The logo is intentionally
+ * excluded so the wordmark always remains fully visible.
+ */
+@media (max-width:1200px){
+    .layer:not(.logo){
+        width:1200px;
+    }
+
+    .logo{
+        width:100%;
+    }
+}
+
 .logo-link{
     position:absolute;
     inset:0;

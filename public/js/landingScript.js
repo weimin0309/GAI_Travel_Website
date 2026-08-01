@@ -109,6 +109,9 @@ const logo=document.querySelector(".logo");
 function update(){
 
     const p=getProgress();
+    const logoEnd=window.innerWidth<1200
+        ?(window.innerHeight-logo.offsetHeight)/2
+        :0;
 
     let y;
 
@@ -144,7 +147,7 @@ function update(){
         `translate(-50%,${lerp(0,-2048,t)}px)`;
 
         logo.style.transform=
-        `translate(-50%,${lerp(3071,0,t)}px)`;
+        `translate(-50%,${lerp(3071,logoEnd,t)}px)`;
 
     }
 
