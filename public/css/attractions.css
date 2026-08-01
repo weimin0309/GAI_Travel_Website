@@ -237,7 +237,7 @@ body {
     background: #FAF6F0;
     color: #2B2B2B;
     font-family: 'Noto Sans TC', sans-serif;
-    padding-top: 100px
+    /* padding-top 由 navbar.css 統一管理 */
 }
 
 .attractions-page {
@@ -474,10 +474,6 @@ body {
 }
 
 @media(max-width:768px) {
-    body {
-        padding-top: 88px
-    }
-
     .attractions-page {
         padding: 16px
     }
@@ -492,10 +488,6 @@ body {
 }
 
 @media(max-width:375px) {
-    body {
-        padding-top: 78px
-    }
-
     .page-heading {
         margin: 10px auto 24px
     }

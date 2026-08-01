@@ -45,7 +45,7 @@ body {
     padding: 0 24px;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     /* 垂直置中：品牌名稱與選單在 navbar 中對齊 */
     border-radius: 16px;
     /* 確保內容不超出圓角 */
@@ -61,7 +61,6 @@ body {
     text-decoration: none;
     display: flex;
     align-items: center;
-    margin-bottom: 16px;
     gap: 6px;
 }
 
@@ -76,6 +75,9 @@ body {
     list-style: none;
     gap: 32px;
     align-items: center;
+    margin: 0;
+    padding: 0;
+    /* 明確重置，避免 Bootstrap 等框架對 ul 的預設 margin/padding 造成偏移 */
 }
 
 .nav-link {
@@ -119,6 +121,11 @@ body {
 
 /* 平板橫版/窄螢幕 (<= 768px) */
 @media (max-width: 768px) {
+    body {
+        padding-top: 88px;
+        /* 768px: navbar 高72px + top 12px + 4px 額外間距 */
+    }
+
     .site-header {
         width: calc(100% - 24px);
         /* 平板：左右各 12px margin */
@@ -205,5 +212,13 @@ body {
 
     .hamburger.active .bar:nth-child(3) {
         transform: translateY(-8px) rotate(-45deg);
+    }
+}
+
+/* 極小手機 (<= 375px) */
+@media (max-width: 375px) {
+    body {
+        padding-top: 78px;
+        /* 375px: navbar 高64px + 14px 額外間距 */
     }
 }
