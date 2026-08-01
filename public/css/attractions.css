@@ -188,7 +188,7 @@
     }
 }
 
-@media (max-width:375px) {
+@media (max-width:576px) {
 
     .attractions-page,
     .detail-page {
@@ -199,8 +199,11 @@
         font-size: 1.8rem
     }
 
+    /* 手機版圖片改為垂直排列，全部顯示 */
     .detail-gallery {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         margin-bottom: 24px
     }
 
@@ -208,11 +211,12 @@
     .detail-gallery img:first-child {
         display: block;
         height: 220px;
-        margin-bottom: 10px
+        width: 100%
     }
 
-    .detail-gallery img:nth-child(n+2) {
-        display: none
+    /* 取消手機版隱藏第 4 張以後圖片的限制 */
+    .detail-gallery img:nth-child(n+4) {
+        display: block
     }
 
     .detail-layout {
