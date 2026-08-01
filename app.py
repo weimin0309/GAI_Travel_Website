@@ -15,6 +15,7 @@ database.ensure_database()
 # Configure Gemini API
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 model = None
+
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
     model = genai.GenerativeModel("gemini-3.5-flash")
@@ -51,10 +52,12 @@ def get_list():
 @app.route("/attractions/query", methods=["GET"])
 def query_attraction():
     keyword = (request.args.get("keyword", type=str) or "").strip()
+
     return render_template(
         "attractions_list.html",
         attractions=database.get_public_attractions(keyword) if keyword else [],
         keyword=keyword,
+        has_searched="keyword" in request.args,
         active_page="search",
     )
 
@@ -62,6 +65,7 @@ def query_attraction():
 def api_query_attraction():
     # 依照傳入的關鍵字搜尋所有資料庫，搜尋範圍包括景點名稱（COL_A_NAME）、地區名稱（COL_A_LOCATION）、介紹短文（COL_AC_INTRO）、介紹長文（COL_AC_DESC），然後回傳給前端
     keyword = (request.args.get("keyword", type=str) or "").strip()
+
     return jsonify({
         "status": "success",
         "keyword": keyword,
@@ -71,6 +75,7 @@ def api_query_attraction():
 @app.route("/attractions/<int:attraction_id>", methods=["GET"])
 def attraction_detail(attraction_id):
     attraction = database.get_public_attraction(attraction_id)
+
     if attraction is None:
         abort(404)
     return render_template(
@@ -82,24 +87,29 @@ def write_introduction():
     if model is None:
         return jsonify({"status": "error", "message": "Gemini API is not configured"}), 503
     payload = _payload()
+
     try:
         attraction_id = int(payload.get("attraction_id"))
     except (TypeError, ValueError):
         return jsonify({"status": "error", "message": "attraction_id is required"}), 400
     attraction = database.get_public_attraction(attraction_id)
+
     if attraction is None:
         abort(404)
+
     # origin prompt: 請產生一段安平老街的旅遊介紹文章，約一千字左右，以 markdown 格式寫作。只回覆文章內容，不包含其他文字（問候、詢問意見等等）
     prompt = (
         f"請以繁體中文為{attraction['attraction_name']}（{attraction['location']}）撰寫約 1000 字的旅遊介紹。\n"
         "使用 Markdown，內容須客觀、避免捏造資訊，包含適合的參訪提醒。\n"
         "只回覆文章內容，不包含其他文字（問候、詢問意見等等）。\n"
     )
+
     try:
         description = model.generate_content(prompt).text.strip()
         database.save_attraction_description(attraction_id, description)
     except Exception as exc:
         return jsonify({"status": "error", "message": str(exc)}), 502
+
     return jsonify({"status": "success", "data": database.get_public_attraction(attraction_id)})
     return abort(501)
 

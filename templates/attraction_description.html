@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/attractions.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
     {% include 'components/navbar.html' %}
@@ -24,11 +25,7 @@
         </section>
         {% endif %}
         <div class="detail-layout">
-            <article class="detail-content">
-                {% for paragraph in (attraction.description or attraction.introduction or '詳細介紹即將補上。').split('\n') if paragraph.strip() %}
-                <p>{{ paragraph }}</p>
-                {% endfor %}
-            </article>
+            <article id="markdown-output" class="detail-content"></article>
             <aside class="detail-aside">
                 <h2>景點資訊</h2>
                 <dl>
@@ -43,5 +40,11 @@
         </div>
     </main>
     {% include 'components/footer.html' %}
+    <script>
+        const markdownOutput = document.getElementById('markdown-output');
+        const markdownContent = {{ (attraction.description or attraction.introduction or '') | tojson }};
+
+        markdownOutput.innerHTML = marked.parse(markdownContent);
+    </script>
 </body>
 </html>
