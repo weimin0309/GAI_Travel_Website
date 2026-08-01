@@ -3,7 +3,7 @@ from math import ceil
 
 from flask import Flask, abort, jsonify, render_template, request, url_for
 from dotenv import load_dotenv
-import google.generativeai as genai
+from google import genai
 
 import database
 from validator import validate_admin_data
@@ -15,11 +15,10 @@ database.ensure_database()
 
 # Configure Gemini API
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-model = None
+client = None
 
 if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel("gemini-3.5-flash")
+    client = genai.Client(api_key=GEMINI_API_KEY)
 
 # 前台頁面
 
@@ -128,7 +127,7 @@ def attraction_detail(attraction_id):
 
 @app.route("/api/attractions/new", methods=["POST"])
 def write_introduction():
-    if model is None:
+    if client is None:
         return jsonify({"status": "error", "message": "Gemini API is not configured"}), 503
     payload = _payload()
 
@@ -149,7 +148,11 @@ def write_introduction():
     )
 
     try:
-        description = model.generate_content(prompt).text.strip()
+        response = client.models.generate_content(
+            model="gemini-3.5-flash",
+            contents=prompt,
+        )
+        description = response.text.strip()
         database.save_attraction_description(attraction_id, description)
     except Exception as exc:
         return jsonify({"status": "error", "message": str(exc)}), 502
@@ -240,8 +243,14 @@ def gemini_chat():
     if not user_message:
         return jsonify({"error": "訊息不能為空"}), 400
 
+    if client is None:
+        return jsonify({"error": "Gemini API is not configured"}), 503
+
     try:
-        response = model.generate_content(user_message)
+        response = client.models.generate_content(
+            model="gemini-3.5-flash",
+            contents=user_message,
+        )
         return jsonify({"reply": response.text})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
