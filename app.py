@@ -1,6 +1,7 @@
 import os
+from math import ceil
 
-from flask import Flask, abort, jsonify, render_template, request
+from flask import Flask, abort, jsonify, render_template, request, url_for
 from dotenv import load_dotenv
 import google.generativeai as genai
 
@@ -36,14 +37,60 @@ def home():
 # 「搜尋景點」（active_page="search"）則會先出現搜尋框，透過 query_attraction 取得結果再渲染到頁面上的列表，所以兩者是共用列表元件的
 # （各景點的詳細介紹文章傳入 navbar 的也是 active_page="introduction"）
 
+SORT_OPTIONS = {
+    "name": "景點名稱",
+    "location": "縣市名稱",
+    "popularity": "熱門度",
+    "north_to_south": "從北到南",
+    "south_to_north": "從南到北",
+}
+PER_PAGE_OPTIONS = (6, 9, 12, 24)
+
+
+def _list_context(keyword, active_page, has_searched=True):
+    """Build the shared list page context while preserving list controls in the URL."""
+    sort_by = request.args.get("sort", "north_to_south")
+    if sort_by not in SORT_OPTIONS:
+        sort_by = "north_to_south"
+
+    per_page = request.args.get("per_page", 9, type=int)
+    if per_page not in PER_PAGE_OPTIONS:
+        per_page = 9
+
+    attractions = database.get_public_attractions(keyword, sort_by) if has_searched else []
+    total = len(attractions)
+    total_pages = ceil(total / per_page) if total else 0
+    page = request.args.get("page", 1, type=int) or 1
+    page = max(1, min(page, total_pages)) if total_pages else 1
+    start = (page - 1) * per_page
+
+    return {
+        "attractions": attractions[start:start + per_page],
+        "total_attractions": total,
+        "keyword": keyword,
+        "has_searched": has_searched,
+        "active_page": active_page,
+        "sort_by": sort_by,
+        "sort_options": SORT_OPTIONS,
+        "per_page": per_page,
+        "per_page_options": PER_PAGE_OPTIONS,
+        "page": page,
+        "total_pages": total_pages,
+    }
+
+
+def pagination_url(page):
+    """Return a URL for another page without dropping search and control values."""
+    arguments = request.args.to_dict()
+    arguments["page"] = page
+    return url_for(request.endpoint, **arguments)
+
+
+app.jinja_env.globals["pagination_url"] = pagination_url
+
 @app.route("/attractions/list", methods=["GET"])
 def attractions_list():
-    return render_template(
-        "attractions_list.html",
-        attractions=database.get_public_attractions(),
-        keyword="",
-        active_page="introduction",
-    )
+    return render_template("attractions_list.html", **_list_context("", "introduction"))
 
 @app.route("/api/attractions/list", methods=["GET"])
 def get_list():
@@ -55,10 +102,7 @@ def query_attraction():
 
     return render_template(
         "attractions_list.html",
-        attractions=database.get_public_attractions(keyword) if keyword else [],
-        keyword=keyword,
-        has_searched="keyword" in request.args,
-        active_page="search",
+        **_list_context(keyword, "search", has_searched="keyword" in request.args),
     )
 
 @app.route("/api/attractions/query", methods=["GET"])

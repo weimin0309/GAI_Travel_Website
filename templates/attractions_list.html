@@ -17,28 +17,70 @@
             <h1>{% if active_page == 'search' %}搜尋景點{% else %}景點導覽{% endif %}</h1>
             <p>收藏值得慢慢走讀的台灣風景與故事。</p>
         </header>
+
         {% if active_page == 'search' %}
         <form class="search-form" action="{{ url_for('query_attraction') }}" method="get">
             <label for="keyword">依名稱、地點或介紹搜尋</label>
             <div>
                 <input id="keyword" name="keyword" value="{{ keyword }}" placeholder="輸入地名、景點名稱或其他關鍵字搜尋" autocomplete="off">
+                <input type="hidden" name="sort" value="{{ sort_by }}">
+                <input type="hidden" name="per_page" value="{{ per_page }}">
                 <button type="submit">搜尋</button>
             </div>
         </form>
         {% endif %}
-        {% if active_page == 'search' and has_searched %}
-        <p class="result-count">{% if keyword %}Results for {{ keyword }}: {{ attractions|length }}{% else %}Enter a keyword to search.{% endif %}</p>
-        {% elif active_page != 'search' %}
-        <p class="result-count">共 {{ attractions|length }} 個景點</p>
+
+        {% if active_page != 'search' or has_searched %}
+        <form class="list-controls" action="{{ url_for(request.endpoint) }}" method="get">
+            {% if active_page == 'search' %}
+            <input type="hidden" name="keyword" value="{{ keyword }}">
+            {% endif %}
+            <label for="sort">排序方式
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    {% for value, label in sort_options.items() %}
+                    <option value="{{ value }}" {% if sort_by == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="per_page">每頁顯示
+                <select id="per_page" name="per_page" onchange="this.form.submit()">
+                    {% for option in per_page_options %}
+                    <option value="{{ option }}" {% if per_page == option %}selected{% endif %}>{{ option }} 筆</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <noscript><button type="submit">套用</button></noscript>
+        </form>
         {% endif %}
+
+        {% if active_page == 'search' and has_searched %}
+        <p class="result-count">{% if keyword %}「{{ keyword }}」共有 {{ total_attractions }} 筆結果{% else %}請輸入搜尋關鍵字。{% endif %}</p>
+        {% elif active_page != 'search' %}
+        <p class="result-count">共有 {{ total_attractions }} 個景點</p>
+        {% endif %}
+
         {% if active_page != 'search' or has_searched %}
         <section class="card-grid" aria-live="polite">
             {% for attraction in attractions %}
                 {% include 'components/card.html' %}
             {% else %}
-                <p class="empty-state">找不到符合的景點，換個關鍵字試試看。</p>
+                <p class="empty-state">找不到符合條件的景點，請嘗試其他關鍵字。</p>
             {% endfor %}
         </section>
+
+        {% if total_pages > 1 %}
+        <nav class="pagination" aria-label="景點列表分頁">
+            {% if page > 1 %}<a href="{{ pagination_url(page - 1) }}" aria-label="上一頁">上一頁</a>{% endif %}
+            {% for page_number in range(1, total_pages + 1) %}
+                {% if page_number == page %}
+                <span class="current" aria-current="page">{{ page_number }}</span>
+                {% else %}
+                <a href="{{ pagination_url(page_number) }}">{{ page_number }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page < total_pages %}<a href="{{ pagination_url(page + 1) }}" aria-label="下一頁">下一頁</a>{% endif %}
+        </nav>
+        {% endif %}
         {% endif %}
     </main>
     {% include 'components/footer.html' %}

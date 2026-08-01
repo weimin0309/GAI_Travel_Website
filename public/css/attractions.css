@@ -309,6 +309,61 @@ body {
     margin: 16px 0
 }
 
+.list-controls {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: flex-end;
+    margin: 20px 0 8px;
+}
+
+.list-controls label {
+    color: #2C3E35;
+    display: flex;
+    flex-direction: column;
+    font-size: .875rem;
+    font-weight: 700;
+    gap: 6px;
+}
+
+.list-controls select,
+.list-controls button {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    color: #2B2B2B;
+    font: inherit;
+    padding: 9px 12px;
+}
+
+.pagination {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 36px 0 8px;
+}
+
+.pagination a,
+.pagination .current {
+    border: 1px solid #d8d1c8;
+    border-radius: 7px;
+    color: #2C3E35;
+    min-width: 40px;
+    padding: 8px 12px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.pagination a:hover,
+.pagination .current {
+    background: #2C3E35;
+    border-color: #2C3E35;
+    color: #fff;
+}
+
 .card-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -429,6 +484,10 @@ body {
 
     .page-heading h1 {
         font-size: 2rem
+    }
+
+    .list-controls {
+        justify-content: flex-start;
     }
 }
 

@@ -322,7 +322,16 @@ def get_all_attractions():
     return rows
 
 
-def _public_attraction_rows(keyword=None):
+PUBLIC_SORT_ORDERS = {
+    "name": f"a.{COL_A_NAME} COLLATE NOCASE, a.{COL_A_ID}",
+    "location": f"a.{COL_A_LOCATION} COLLATE NOCASE, a.{COL_A_NAME} COLLATE NOCASE, a.{COL_A_ID}",
+    "popularity": f"COALESCE(p.{COL_AP_INDICATOR}, 0) DESC, a.{COL_A_NAME} COLLATE NOCASE, a.{COL_A_ID}",
+    "north_to_south": f"a.{COL_A_LATITUDE} IS NULL, a.{COL_A_LATITUDE} DESC, a.{COL_A_NAME} COLLATE NOCASE, a.{COL_A_ID}",
+    "south_to_north": f"a.{COL_A_LATITUDE} IS NULL, a.{COL_A_LATITUDE} ASC, a.{COL_A_NAME} COLLATE NOCASE, a.{COL_A_ID}",
+}
+
+
+def _public_attraction_rows(keyword=None, sort_by="name"):
     """Return presentation-ready attraction data for the public site."""
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
@@ -336,6 +345,7 @@ def _public_attraction_rows(keyword=None):
             )
             params.extend([pattern] * 4)
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        order_by = PUBLIC_SORT_ORDERS.get(sort_by, PUBLIC_SORT_ORDERS["name"])
         rows = conn.execute(
             f"""SELECT a.{COL_A_ID}, a.{COL_A_NAME}, a.{COL_A_LOCATION},
                        a.{COL_A_LATITUDE}, a.{COL_A_LONGTITUDE},
@@ -345,7 +355,7 @@ def _public_attraction_rows(keyword=None):
                 FROM {TABLE_ATTRACTIONS} a
                 LEFT JOIN {TABLE_ATTRACTIONS_CONTENT} c ON c.{COL_AC_ID} = a.{COL_A_ID}
                 LEFT JOIN {TABLE_ATTRACTIONS_POPULARITY} p ON p.{COL_AP_ID} = a.{COL_A_ID}
-                {where} ORDER BY a.{COL_A_NAME} COLLATE NOCASE""",
+                {where} ORDER BY {order_by}""",
             params,
         ).fetchall()
         images = conn.execute(
@@ -366,8 +376,8 @@ def _public_attraction_rows(keyword=None):
     return result
 
 
-def get_public_attractions(keyword=None):
-    return _public_attraction_rows(keyword)
+def get_public_attractions(keyword=None, sort_by="name"):
+    return _public_attraction_rows(keyword, sort_by)
 
 
 def get_public_attraction(attraction_id):
