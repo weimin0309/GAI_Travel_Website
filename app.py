@@ -89,11 +89,11 @@ def write_introduction():
     attraction = database.get_public_attraction(attraction_id)
     if attraction is None:
         abort(404)
+    # origin prompt: 請產生一段安平老街的旅遊介紹文章，約一千字左右，以 markdown 格式寫作。只回覆文章內容，不包含其他文字（問候、詢問意見等等）
     prompt = (
-        "請以繁體中文為以下台灣景點撰寫約 500 字的旅遊介紹，使用 Markdown，"
-        "內容須客觀、避免捏造資訊，並包含適合的參訪提醒。\n"
-        f"景點：{attraction['attraction_name']}\n地點：{attraction['location']}\n"
-        f"既有簡介：{attraction.get('introduction') or '無'}"
+        f"請以繁體中文為{attraction['attraction_name']}（{attraction['location']}）撰寫約 1000 字的旅遊介紹。\n"
+        "使用 Markdown，內容須客觀、避免捏造資訊，包含適合的參訪提醒。\n"
+        "只回覆文章內容，不包含其他文字（問候、詢問意見等等）。\n"
     )
     try:
         description = model.generate_content(prompt).text.strip()
@@ -101,7 +101,6 @@ def write_introduction():
     except Exception as exc:
         return jsonify({"status": "error", "message": str(exc)}), 502
     return jsonify({"status": "success", "data": database.get_public_attraction(attraction_id)})
-    # prompt: 請產生一段安平老街的旅遊介紹文章，約一千字左右，以 markdown 格式寫作。只回覆文章內容，不包含其他文字（問候、詢問意見等等）
     return abort(501)
 
 # 後臺系統
