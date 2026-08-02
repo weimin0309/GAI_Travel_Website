@@ -1,9 +1,9 @@
 import os
 from math import ceil
 
-from flask import Flask, abort, jsonify, render_template, request, url_for
 from dotenv import load_dotenv
 from google import genai
+from flask import Flask, abort, jsonify, render_template, request, url_for
 
 import database
 from validator import validate_admin_data
