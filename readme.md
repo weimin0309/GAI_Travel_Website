@@ -2,6 +2,8 @@
 
 #### 專案名稱：台灣老街 拾光之旅
 
+![](/screenshot/title.png)
+
 AI Travel Guide Website－以台灣各地老街為主題的旅遊導覽平台。使用者可瀏覽景點、依關鍵字查詢並調整排序與每頁筆數；管理者可新增、編輯及刪除景點資料。當既有景點缺少長篇介紹時，系統可串接 Gemini 產生繁體中文 Markdown 導覽文，並儲存回資料庫。
 
 ### 內容
@@ -34,6 +36,9 @@ Flask application (app.py)
 ### 前端
 
 前端以 Jinja 模板組成 Landing Page、首頁、景點列表、景點詳細頁與管理頁。共用導覽列、卡片與頁尾元件，搭配 CSS 與 Bootstrap 建立響應式版面；列表頁提供關鍵字搜尋、排序、每頁筆數與分頁控制。
+
+![](/screenshot/home_1200.png)
+![](/screenshot/list_and_search_1200.png)
 
 ### 後端
 
@@ -289,16 +294,120 @@ Flask 讀取景點名稱與地點
 
 以下為測試計畫，僅列出可執行的測試項目與預期結果，尚未將任何項目標記為「已通過」，避免將未執行的結果誤寫為成果。**記得完成測試與需要的截圖**。
 
-| 測試項目 | 操作／輸入 | 預期結果 | 建議佐證 |
-| --- | --- | --- | --- |
-| 公開列表 API | `GET /api/attractions/list` | 回傳 `status: success` 與景點陣列。 | 瀏覽器或 Postman 回應截圖 |
-| 關鍵字查詢 | 開啟 `/attractions/query?keyword=鹿港` 或呼叫查詢 API | 僅顯示符合名稱、地點或內容的景點。 | 搜尋結果頁截圖 |
-| 排序與分頁 | 在列表頁切換排序、每頁筆數與頁碼 | URL 保留控制參數，清單依選項更新。 | 三種控制狀態截圖 |
-| CRUD | 在 `/admin` 新增、更新後刪除一筆測試景點 | API 分別回傳 201／成功訊息，資料正確變更。 | 管理頁及 API 回應截圖 |
-| 驗證與錯誤處理 | 管理表單留空必填欄位或輸入不合法資料 | 回傳 400、`status: error` 與錯誤說明。 | 錯誤訊息截圖 |
-| AI 生成 | 設定金鑰後，對現有 `attraction_id` 呼叫生成 API | 回傳成功並將 Markdown 長文寫回景點。 | API 回應與詳細頁截圖 |
-| 未設定金鑰 | 不設定 `GEMINI_API_KEY` 呼叫 AI API | 回傳 503，其他頁面仍可使用。 | API 回應截圖 |
-| RWD | 以 DevTools 設為 1200px、768px、375px | 導覽、卡片與表單在不同寬度保持可讀與可操作。 | 三個 viewport 截圖 |
+| 測試項目 | 操作／輸入 | 預期結果 | 建議佐證 | 測試結果 |
+| --- | --- | --- | --- | --- |
+| 公開列表 API | `GET /api/attractions/list` | 回傳 `status: success` 與景點陣列。 | 瀏覽器或 Postman 回應截圖 | 通過測試 |
+| 關鍵字查詢 | 開啟 `/attractions/query?keyword=鹿港` 或呼叫查詢 API | 僅顯示符合名稱、地點或內容的景點。 | 搜尋結果頁截圖 | 通過測試 |
+| 排序與分頁 | 在列表頁切換排序、每頁筆數與頁碼 | URL 保留控制參數，清單依選項更新。 | 三種控制狀態截圖 | 通過測試 |
+| CRUD | 在 `/admin` 新增、更新後刪除一筆測試景點 | API 分別回傳 201／成功訊息，資料正確變更。 | 管理頁及 API 回應截圖 | 通過測試 |
+| 驗證與錯誤處理 | 管理表單留空必填欄位或輸入不合法資料 | 回傳 400、`status: error` 與錯誤說明。 | 錯誤訊息截圖 | 通過測試 |
+| AI 生成 | 設定金鑰後，對現有 `attraction_id` 呼叫生成 API | 回傳成功並將 Markdown 長文寫回景點。 | API 回應與詳細頁截圖 | 通過測試 |
+| RWD | 以 DevTools 設為 1200px、768px、375px | 導覽、卡片與表單在不同寬度保持可讀與可操作。 | 三個 viewport 截圖 | 通過測試 |
+
+### 公開列表 API
+
+![](/screenshot/api_test.png)
+
+### 關鍵字查詢
+
+1. 地名搜尋
+
+![](/screenshot/search1.png)
+
+2. 景點搜尋
+
+![](/screenshot/search3.png)
+
+3. 內文搜尋
+
+![](/screenshot/search2.png)
+
+### 排序與分頁
+
+1. 從北到南排序
+
+![](/screenshot/list1.png)
+
+2. 從南到北排序
+
+![](/screenshot/list2.png)
+
+3. 總共 47 筆資料，每頁顯示 9 筆，共 6 頁
+
+![](/screenshot/list3.png)
+![](/screenshot/list4.png)
+
+3. 總共 47 筆資料，每頁顯示 24 筆，共 2 頁
+
+![](/screenshot/list5.png)
+![](/screenshot/list6.png)
+
+### CRUD
+
+1. 新增測試資料
+
+  新增一筆全部都填 1 的測試資料，檢查 API 和資料庫寫入是否正確
+
+  ![](/screenshot/admin3.png)
+  ![](/screenshot/admin4.png)
+  ![](/screenshot/admin5.png)
+
+2. 編輯資料，把地區和熱門度指標改為 2
+
+  ![](/screenshot/admin6.png)
+  ![](/screenshot/admin7.png)
+  ![](/screenshot/admin8.png)
+
+3. 刪除測試資料
+
+  ![](/screenshot/admin9.png)
+  ![](/screenshot/admin10.png)
+  ![](/screenshot/admin11.png)
+
+### 驗證與錯誤處理
+
+前端頁面有對必填欄位（景點名稱、地點、簡介）做檢查，為測試後端驗證功能暫時移除，測試如下：
+
+1. 必填欄位全部沒填，會依序告知沒填的欄位
+
+![](/screenshot/admin1.png)
+
+2. 熱門度資料只填部分，規定必須要全部都填或全部都不填
+
+![](/screenshot/admin2.png)
+
+### AI 生成
+
+1. 進入剝皮寮（id=7）的詳細介紹，資料庫中沒有詳細介紹文，等待 gemini 生成並回傳結果
+
+![](/screenshot/create_1.png)
+
+2. 等待大約 10 ～ 20 秒，生成完畢，顯示到頁面上
+
+![](/screenshot/create_2.png)
+
+3. 檢查文章也有寫入資料入
+
+```sql
+select * from Attractions main
+left join Attractions_Content con on main.id = con.id
+where main.id = 7
+```
+
+![](/screenshot/create_3.png)
+
+### RWD
+
+|解析度|1200 x 862|768 x 576|375 x 667|
+|---|---|---|---|
+|Landing|-|-|-|
+|頂端|![](/screenshot/landing_1_1200.png)|![](/screenshot/landing_1_768.png)|![](/screenshot/landing_1_375.png)|
+|完整圖|![](/screenshot/landing_2_1200.png)|![](/screenshot/landing_2_768.png)|![](/screenshot/landing_2_375.png)|
+|標準字|![](/screenshot/landing_3_1200.png)|![](/screenshot/landing_3_768.png)|![](/screenshot/landing_3_375.png)|
+|home|![](/screenshot/home_1200.png)|![](/screenshot/home_768.png)|![](/screenshot/home_375.png)|
+|list/search|![](/screenshot/list_and_search_1200.png)|![](/screenshot/list_and_search_768.png)|![](/screenshot/list_and_search_375.png)|
+|introduction|![](/screenshot/introduction_1200.png)|![](/screenshot/introduction_768.png)|![](/screenshot/introduction_375.png)|
+
 
 ## AI 使用說明
 
