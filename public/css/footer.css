@@ -1,8 +1,14 @@
 .site-footer {
     background-color: #2C3E35;
     color: #FAF6F0;
-    padding: 20px 0;
-    font-size: 14px;
-    margin-top: 20px;
+    padding: 10px 15px;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 0;
     text-align: center;
 }
+
+.site-footer p {
+    margin: 2px 0;
+}
+
