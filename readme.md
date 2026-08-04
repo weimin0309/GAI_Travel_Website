@@ -4,7 +4,10 @@
 
 ![](/screenshot/title.png)
 
-AI Travel Guide Website－以台灣各地老街為主題的旅遊導覽平台。使用者可瀏覽景點、依關鍵字查詢並調整排序與每頁筆數；管理者可新增、編輯及刪除景點資料。當既有景點缺少長篇介紹時，系統可串接 Gemini 產生繁體中文 Markdown 導覽文，並儲存回資料庫。
+AI Travel Guide Website－以台灣各地老街為主題的旅遊導覽平台。
+  + 使用者可瀏覽景點、依關鍵字查詢並調整排序與每頁筆數
+  + 管理者可新增、編輯及刪除景點資料。
+  + 當既有景點缺少長篇介紹時，系統可串接 Gemini API 產生繁體中文 Markdown 導覽文，回傳到前端頁面顯示，並同時儲存回資料庫。
 
 #### 專案發想
 
@@ -14,9 +17,7 @@ AI Travel Guide Website－以台灣各地老街為主題的旅遊導覽平台。
 
 本專題以「認識台灣老街的人文、建築與在地風味」為核心，整合靜態視覺素材、Flask 網頁服務、SQLite 資料庫與生成式 AI。資料庫預載多筆老街基本資料與簡介，並提供前、後台操作介面。
 
-系統特色包括：景點清單搜尋與分頁、依名稱／地點／熱門度／南北向排序、景點詳細頁、管理端 CRUD，以及 Gemini 協助產生景點長文。
-
-專題目標是完成一個能呈現資料庫設計、REST 風格 API、表單驗證、響應式網頁與 AI 整合流程的旅遊資訊作品。
+系統功能包括：景點清單搜尋與分頁、依名稱／地點／熱門度／南北向排序、景點詳細頁、管理端 CRUD，以及 Gemini 協助產生景點長文。
 
 ## 系統架構
 
@@ -31,10 +32,10 @@ Flask application (app.py)
   ├─ 頁面路由與 JSON API
   ├─ 資料驗證（validator.py）
   ├─ SQLite 存取（database.py）
+  │    └─SQLite（AttractionDB.db）
   └─ Gemini 內容生成（選用）
-       │
-       ├─ AttractionDB.db
-       └─ Gemini API
+       ├─ Gemini API
+       └─ 存入 AttractionDB.db
 ```
 
 ### 前端
@@ -75,10 +76,10 @@ SQLite 資料庫檔案為 `AttractionDB.db`。景點主檔、景點內容、熱�
 | 前端 | HTML、CSS、JavaScript、Bootstrap、Jinja2 |
 | 後端 | Python、Flask |
 | 資料庫 | SQLite3 |
-| AI | Google Gemini API、Google AI Studio |
-| 設計與協作 | Figma、Git、GitHub |
+| AI | Google Gemini API、Google AI Studio、Google Antigravity、OpenAI Codex |
+| 設計與協作 | Figma、Git |
 
-安裝套件請依 `requirements.txt`：Flask、python-dotenv 與 Google Gemini 相關套件。
+安裝套件請依 `requirements.txt`：Flask、python-dotenv 與 Google Gemini 相關套件（google-genai）。
 
 ### 系統功能
 
@@ -120,11 +121,16 @@ SQLite 資料庫檔案為 `AttractionDB.db`。景點主檔、景點內容、熱�
 
 資料庫以景點為核心，將會重複或可獨立更新的資訊拆至關聯表，避免在同一筆景點資料中重複存放內容、人氣與多張圖片。
 
+資料表設計
+
 ```text
+景點主檔                景點介紹
 Attractions (1) ── (1) Attractions_Content
      │
+     │                 景點熱門度資料
      ├──────────── (1) Attractions_Popularity
      │
+     │                 景點圖片
      └──────────── (N) Attractions_Images
 ```
 
@@ -181,19 +187,26 @@ Attractions (1) ── (1) Attractions_Content
 
 ## AI 功能
 
-AI 在本系統中有兩個角色：
+AI 在本系統中有三個角色：
 
-1. Landing Page 使用 AI 生成的視覺素材
+1. 系統主要功能大部分由 AI 協助開發
 
-2. Gemini 依指定景點名稱與地點協助生成旅遊長文。AI 生成內容應經人工檢視後再作為公開旅遊資訊使用。
+2. Landing Page 使用 AI 生成的視覺素材
+
+3. Gemini 依指定景點名稱與地點協助生成旅遊長文。AI 生成內容應經人工檢視後再作為公開旅遊資訊使用。
+
+### 程式開發使用
+本專題開發過程使用 Codex 產生部分程式碼，並使用 Google Antigravity、Claude Code 協助檢查與修正。所有產出均由開發者整合、測試、確認。
 
 ### 圖像提示詞紀錄
 
-**Landing page**
+#### **Landing page**
 
 [Gemini 生成的主要紀錄](https://share.gemini.google/s174op7kKeZa)
 
 1. 概念圖
+
+    ![](image.png)
 
     使用 Gemini 生成
     ```text
@@ -206,6 +219,8 @@ AI 在本系統中有兩個角色：
 
 2. 夜空背景
 
+    ![](public/img/landingPage/Gemini_Generated_Image_2kphra2kphra2kph.png)
+
     使用 Gemini 生成
 
     ```text
@@ -215,6 +230,8 @@ AI 在本系統中有兩個角色：
     ```
 
 3. 遠景山巒
+
+    ![](public/img/landingPage/ChatGPT%20Image%202026年7月23日%20上午09_14_45.png)
 
     使用 Gemini 生成
 
@@ -229,6 +246,8 @@ AI 在本系統中有兩個角色：
     ```
 
 4. 近景房屋
+
+    ![](public/img/landingPage/ChatGPT%20Image%202026年7月23日%20上午09_24_00.png)
 
     使用 Gemini 生成
 
@@ -250,18 +269,22 @@ AI 在本系統中有兩個角色：
 
 5. 標準字
 
+    ![](public/img/landingPage/ChatGPT%20Image%202026年7月28日%20下午03_31_00.png)
+
     使用 Gemini 生成
     ```text
     請幫我生成一些專案需要的素材。
     先做 landing page 使用的書法風格標準字，內容為「台灣老街 拾光之旅」
     ```
 
-**地圖素材**
+#### **地圖素材**
 
     使用 ChatGPT 生成
+    ```
     生成：請幫我生成一張復古色彩、手繪風格的台灣地圖，簡略的分區即可。
 
     調整：ChatGPT：請幫我以類似風格生成一張復古色彩、手繪風格的台灣地圖，要有各縣市分區及標示。
+    ```
 
 ### 文字提示詞說明
 
@@ -270,7 +293,7 @@ AI 在本系統中有兩個角色：
 **完整提示詞樣板**
 
 ```text
-請以繁體中文為\[_景點名稱（老街名稱）_\]（\[_所在地點（縣市）_\]）撰寫約 1000 字的旅遊介紹。
+請以繁體中文為[_景點名稱（老街名稱）_]（[_所在地點（縣市）_]）撰寫約 1000 字的旅遊介紹。
 使用 Markdown，內容須客觀、避免捏造資訊，包含適合的參訪提醒。
 只回覆文章內容，不包含其他文字（問候、詢問意見等等）。
 ```
@@ -290,9 +313,6 @@ Flask 讀取景點名稱與地點
   ↓
 景點詳細頁顯示最新介紹
 ```
-
-### 程式開發使用
-本專題開發過程使用 Codex 產生部分程式碼，並使用 Google Antigravity、Claude Code 協助檢查與修正。所有產出均由開發者整合、測試、確認。
 
 ## 測試紀錄
 
@@ -464,5 +484,7 @@ AI 是內容輔助工具，不負責景點主檔、搜尋、排序、CRUD 或資
 
 | 項目 | 資訊 |
 | --- | --- |
+| 開發者 | weimin |
+| 專案名稱 | 台灣老街 - 拾光之旅 |
 | GitHub | [https://github.com/weimin0309].(https://github.com/weimin0309). |
 | Email | [yalmond@hotmail.com].(yalmond@hotmail.com). |
