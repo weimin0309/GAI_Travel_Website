@@ -486,5 +486,5 @@ AI 是內容輔助工具，不負責景點主檔、搜尋、排序、CRUD 或資
 | --- | --- |
 | 開發者 | weimin |
 | 專案名稱 | 台灣老街 - 拾光之旅 |
-| GitHub | [https://github.com/weimin0309].(https://github.com/weimin0309). |
-| Email | [yalmond@hotmail.com].(yalmond@hotmail.com). |
+| GitHub | [https://github.com/weimin0309](https://github.com/weimin0309) |
+| Email | [yalmond@hotmail.com](mailto:yalmond@hotmail.com) |
