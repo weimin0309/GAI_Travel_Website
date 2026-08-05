@@ -456,7 +456,8 @@ where main.id = 7
 2. 在專案根目錄建立 `.env`，加入以下金鑰設定：
    - `GEMINI_API_KEY=你的_Gemini_API_金鑰`（景點長文生成功能）
    - `GOOGLE_MAPS_API_KEY=你的_Maps_API_金鑰`（管理頁自動填入經緯度功能；需啟用 Geocoding API）
-3. 執行 `python app.py`，開啟 `http://127.0.0.1:5000/`。
+3. 執行 `database.py` 以建立資料庫與基本資料。
+4. 執行 `python app.py`，開啟 `http://127.0.0.1:5000/`。
 
 未提供金鑰時，網站的非 AI 功能仍可執行；AI 介紹生成、測試聊天與自動填入經緯度功能則會回傳服務未設定的錯誤。
 
