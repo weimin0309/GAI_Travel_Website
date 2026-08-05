@@ -325,6 +325,7 @@ Flask 讀取景點名稱與地點
 | 測試項目 | 操作／輸入 | 預期結果 | 建議佐證 | 測試結果 |
 | --- | --- | --- | --- | --- |
 | 公開列表 API | `GET /api/attractions/list` | 回傳 `status: success` 與景點陣列。 | 瀏覽器或 Postman 回應截圖 | 通過測試 |
+| 經緯度 API | `GET /api/attractions/geocode?name=[_景點名稱_]&location=[_縣市區域_]` | 回傳 `status: success` 與經緯度。 | API 回應與詳細頁截圖 | 通過測試 |
 | 關鍵字查詢 | 開啟 `/attractions/query?keyword=鹿港` 或呼叫查詢 API | 僅顯示符合名稱、地點或內容的景點。 | 搜尋結果頁截圖 | 通過測試 |
 | 排序與分頁 | 在列表頁切換排序、每頁筆數與頁碼 | URL 保留控制參數，清單依選項更新。 | 三種控制狀態截圖 | 通過測試 |
 | CRUD | 在 `/admin` 新增、更新後刪除一筆測試景點 | API 分別回傳 201／成功訊息，資料正確變更。 | 管理頁及 API 回應截圖 | 通過測試 |
@@ -335,6 +336,16 @@ Flask 讀取景點名稱與地點
 ### 公開列表 API
 
 ![](/screenshot/api_test.png)
+
+### 經緯度 API
+
+1. 前端頁面自動帶入結果
+
+![](/screenshot/googlemapapi1.png)
+
+2. Postman 傳送 API 請求測試結果
+
+![](/screenshot/googlemapapi2.png)
 
 ### 關鍵字查詢
 
