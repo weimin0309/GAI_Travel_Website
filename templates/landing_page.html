@@ -32,13 +32,18 @@
                     src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月23日 上午09_24_00.png') }}"
                     alt="前景房屋">
 
-               <a href="home" class="logo-link">
+               <a href="home" class="logo-link" title="點擊畫面進入首頁">
                     <img class="layer logo"
                          src="{{ url_for('static', filename='img/landingPage/ChatGPT Image 2026年7月28日 下午03_31_00.png') }}"
                          alt="進入首頁">
                </a>
 
           </section>
+
+          <!-- 向下滾動提示箭頭 -->
+          <div class="scroll-hint" id="scrollHint">
+               {% include 'components/gemini-svg-arrow-down.svg' %}
+          </div>
 
      </div>
 

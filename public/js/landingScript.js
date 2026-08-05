@@ -157,3 +157,23 @@ window.addEventListener("scroll",update);
 window.addEventListener("resize",update);
 
 update();
+
+/*------------------------------------------------*/
+/* 向下滾動提示箭頭：首次滾動後淡出，不再恢復          */
+/*------------------------------------------------*/
+
+(function(){
+
+    const hint=document.getElementById("scrollHint");
+    if(!hint) return;
+
+    function hideHint(){
+        if(window.scrollY>0){
+            hint.classList.add("hidden");
+            window.removeEventListener("scroll",hideHint);
+        }
+    }
+
+    window.addEventListener("scroll",hideHint,{passive:true});
+
+})();
