@@ -153,12 +153,14 @@ def api_get_geocode():
         return jsonify({"status": "error", "message": "找不到對應的地點"}), 404
 
     location_data = results[0]["geometry"]["location"]
+    lat = round(location_data["lat"], 4)
+    lng = round(location_data["lng"], 4)
     return jsonify({
         "status": "success",
         "name": name,
         "location": location,
-        "lat": location_data["lat"],
-        "lng": location_data["lng"],
+        "lat": lat,
+        "lng": lng,
     })
 
 @app.route("/attractions/<int:attraction_id>", methods=["GET"])

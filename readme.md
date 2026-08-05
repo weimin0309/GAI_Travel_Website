@@ -33,9 +33,11 @@ Flask application (app.py)
   ├─ 資料驗證（validator.py）
   ├─ SQLite 存取（database.py）
   │    └─SQLite（AttractionDB.db）
-  └─ Gemini 內容生成（選用）
-       ├─ Gemini API
-       └─ 存入 AttractionDB.db
+  ├─ Gemini 內容生成（選用）
+  │    ├─ Gemini API
+  │    └─ 存入 AttractionDB.db
+  └─ Google Maps 地理編碼（選用）
+       └─ Google Maps Geocoding API
 ```
 
 ### 前端
@@ -77,9 +79,10 @@ SQLite 資料庫檔案為 `AttractionDB.db`。景點主檔、景點內容、熱�
 | 後端 | Python、Flask |
 | 資料庫 | SQLite3 |
 | AI | Google Gemini API、Google AI Studio、Google Antigravity、OpenAI Codex |
+| 地圖 | Google Maps Geocoding API |
 | 設計與協作 | Figma、Git |
 
-安裝套件請依 `requirements.txt`：Flask、python-dotenv 與 Google Gemini 相關套件（google-genai）。
+安裝套件請依 `requirements.txt`：Flask、python-dotenv、Google Gemini 相關套件（google-genai）與 Google Maps Python 客戶端（googlemaps）。
 
 ### 系統功能
 
@@ -91,7 +94,7 @@ SQLite 資料庫檔案為 `AttractionDB.db`。景點主檔、景點內容、熱�
 
 + **AI 景點生成**：景點尚無介紹或需要更新時，可透過 `POST /api/attractions/new` 由 Gemini 產生介紹並更新資料庫。此功能需先完成 API 金鑰設定。
 
-+ **管理頁**：管理者可檢視景點資料、開啟新增或編輯表單，並透過 API 新增、更新或刪除景點。送出前會檢查必填資料、座標與熱門度等欄位格式。
++ **管理頁**：管理者可檢視景點資料、開啟新增或編輯表單，並透過 API 新增、更新或刪除景點。送出前會檢查必填資料、座標與熱門度等欄位格式。填寫景點名稱與地點後，可點擊「自動填入經緯度」按鈕，透過 Google Maps Geocoding API 自動查詢並填入緯度與經度欄位（需設定 `GOOGLE_MAPS_API_KEY`）。
 
 ## API
 
@@ -99,6 +102,7 @@ SQLite 資料庫檔案為 `AttractionDB.db`。景點主檔、景點內容、熱�
 | --- | --- | --- |
 | GET | `/api/attractions/list` | 取得公開景點清單。 |
 | GET | `/api/attractions/query?keyword={keyword}` | 依關鍵字查詢公開景點；未帶關鍵字時回傳空陣列。 |
+| GET | `/api/attractions/geocode?name={name}&location={location}` | 傳入景點名稱與所在地（縣市＋區域），透過 Google Maps Geocoding API 查詢並回傳緯度（`lat`）與經度（`lng`），精確至小數點後四位。未設定金鑰時回傳 503。 |
 | POST | `/api/attractions/new` | 傳入 `attraction_id`，以 Gemini 生成並儲存景點長文。未設定金鑰時回傳 503。 |
 | POST | `/api/admin/create` | 新增景點及其內容／熱門度資料；成功回傳 201。 |
 | PUT | `/api/admin/update/{attraction_id}` | 更新指定景點。 |
@@ -438,10 +442,12 @@ where main.id = 7
 **環境設定**
 
 1. 建立虛擬環境並安裝 `requirements.txt` 中的套件。
-2. 在專案根目錄建立 `.env`，加入 `GEMINI_API_KEY=你的_API_金鑰`。
+2. 在專案根目錄建立 `.env`，加入以下金鑰設定：
+   - `GEMINI_API_KEY=你的_Gemini_API_金鑰`（景點長文生成功能）
+   - `GOOGLE_MAPS_API_KEY=你的_Maps_API_金鑰`（管理頁自動填入經緯度功能；需啟用 Geocoding API）
 3. 執行 `python app.py`，開啟 `http://127.0.0.1:5000/`。
 
-未提供金鑰時，網站的非 AI 功能仍可執行；AI 介紹生成與測試聊天功能則會回傳服務未設定的錯誤。
+未提供金鑰時，網站的非 AI 功能仍可執行；AI 介紹生成、測試聊天與自動填入經緯度功能則會回傳服務未設定的錯誤。
 
 **Prompt 設計**
 
