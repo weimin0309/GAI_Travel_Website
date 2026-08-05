@@ -1,9 +1,11 @@
 import os
 from math import ceil
 
+import googlemaps
 from dotenv import load_dotenv
 from google import genai
 from flask import Flask, abort, jsonify, render_template, request, url_for
+# from flask_cors import CORS
 
 import database
 from validator import validate_admin_data
@@ -11,6 +13,8 @@ from validator import validate_admin_data
 load_dotenv()
 
 app = Flask(__name__, static_folder="public", static_url_path="/public")
+# CORS(app)
+
 database.ensure_database()
 
 # Configure Gemini API
@@ -19,6 +23,13 @@ client = None
 
 if GEMINI_API_KEY:
     client = genai.Client(api_key=GEMINI_API_KEY)
+
+# Configure Google Maps API
+GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
+gmaps = None
+
+if GOOGLE_MAPS_API_KEY:
+    gmaps = googlemaps.Client(key=GOOGLE_MAPS_API_KEY)
 
 # 前台頁面
 
@@ -113,6 +124,41 @@ def api_query_attraction():
         "status": "success",
         "keyword": keyword,
         "data": database.get_public_attractions(keyword) if keyword else [],
+    })
+
+@app.route("/api/attractions/geocode", methods=["GET"])
+def api_get_geocode():
+    """傳入景點名稱與所在地，回傳經緯度。
+    Query params:
+      - name: 景點名稱，例如「九份老街」
+      - location: 所在地（縣市＋區域），例如「新北市瑞芳區」
+    """
+    if gmaps is None:
+        return jsonify({"status": "error", "message": "Google Maps API is not configured"}), 503
+
+    name = (request.args.get("name", type=str) or "").strip()
+    location = (request.args.get("location", type=str) or "").strip()
+
+    if not name:
+        return jsonify({"status": "error", "message": "name 參數為必填"}), 400
+
+    query = f"{name} {location}".strip()
+
+    try:
+        results = gmaps.geocode(query, language="zh-TW")
+    except Exception as exc:
+        return jsonify({"status": "error", "message": str(exc)}), 502
+
+    if not results:
+        return jsonify({"status": "error", "message": "找不到對應的地點"}), 404
+
+    location_data = results[0]["geometry"]["location"]
+    return jsonify({
+        "status": "success",
+        "name": name,
+        "location": location,
+        "lat": location_data["lat"],
+        "lng": location_data["lng"],
     })
 
 @app.route("/attractions/<int:attraction_id>", methods=["GET"])
@@ -257,4 +303,4 @@ def gemini_chat():
 
 
 if __name__ == "__main__":
-    app.run(port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
