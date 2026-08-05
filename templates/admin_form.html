@@ -55,6 +55,17 @@
             margin-right: 8px
         }
 
+        .btn-geocode {
+            background: #1a6b9a;
+            margin-top: 14px;
+            font-size: 0.9em;
+        }
+
+        .btn-geocode:disabled {
+            background: #8aabb9;
+            cursor: not-allowed;
+        }
+
         .hint {
             color: #68756e
         }
@@ -75,11 +86,14 @@
         <label>地點</label>
         <input name="location" required value="{{ a.location|default('') }}">
 
+        <button type="button" id="btn-geocode" class="btn-geocode">📍 自動填入經緯度</button>
+        <p class="hint" id="geocode-hint" style="margin:4px 0 0;"></p>
+
         <label>緯度（選填）</label>
-        <input name="latitude" type="number" step="any" value="{{ a.latitude|default('') }}">
-        
+        <input id="latitude" name="latitude" type="number" step="any" value="{{ a.latitude|default('') }}">
+
         <label>經度（選填）</label>
-        <input name="longitude" type="number" step="any" value="{{ a.longitude|default('') }}">
+        <input id="longitude" name="longitude" type="number" step="any" value="{{ a.longitude|default('') }}">
 
         <!-- 進階介紹資料 -->
         <label>簡介</label>
@@ -110,6 +124,50 @@
         const url = {{ url_for('admin_api_create') | tojson if mode == 'create' else url_for('admin_api_update', attraction_id = a.id) | tojson }};
         const method = {{ 'POST' | tojson if mode == 'create' else 'PUT' | tojson }};
 
+        // ── 自動填入經緯度 ──
+        document.getElementById('btn-geocode').addEventListener('click', async () => {
+            const nameVal = form.querySelector('[name="name"]').value.trim();
+            const locationVal = form.querySelector('[name="location"]').value.trim();
+            const hint = document.getElementById('geocode-hint');
+            const btn = document.getElementById('btn-geocode');
+
+            if (!nameVal || !locationVal) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: '請先填寫必要欄位',
+                    text: '「景點名稱」與「地點」皆需填寫，才能自動取得經緯度。'
+                });
+                return;
+            }
+
+            btn.disabled = true;
+            hint.style.color = '#68756e';
+            hint.textContent = '查詢中…';
+
+            try {
+                const params = new URLSearchParams({ name: nameVal, location: locationVal });
+                const r = await fetch(`/api/attractions/geocode?${params}`);
+                const result = await r.json();
+
+                if (!r.ok || result.status !== 'success') {
+                    hint.style.color = '#c0392b';
+                    hint.textContent = `查詢失敗：${result.message || '未知錯誤'}`;
+                    return;
+                }
+
+                document.getElementById('latitude').value = result.lat;
+                document.getElementById('longitude').value = result.lng;
+                hint.style.color = '#2c7a4b';
+                hint.textContent = `已自動填入：緯度 ${result.lat}，經度 ${result.lng}`;
+            } catch (error) {
+                hint.style.color = '#c0392b';
+                hint.textContent = '連線失敗，請稍後再試。';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // ── 表單送出 ──
         form.addEventListener('submit', async e => {
             e.preventDefault();
             
