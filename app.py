@@ -115,6 +115,31 @@ def query_attraction():
         **_list_context(keyword, "search", has_searched="keyword" in request.args),
     )
 
+@app.route("/stats", methods=["GET"])
+def stats():
+    """熱門度統計分析頁面"""
+    top_attractions = database.get_top_popular_attractions(10)
+    city_stats = database.get_city_popularity_stats()
+    summary = database.get_popularity_summary()
+    return render_template(
+        "stats.html",
+        active_page="stats",
+        top_attractions=top_attractions,
+        city_stats=city_stats,
+        summary=summary,
+    )
+
+@app.route("/api/stats/popularity", methods=["GET"])
+def api_stats_popularity():
+    """熱門度統計分析 API Endpoint"""
+    return jsonify({
+        "status": "success",
+        "top_attractions": database.get_top_popular_attractions(10),
+        "city_stats": database.get_city_popularity_stats(),
+        "summary": database.get_popularity_summary(),
+    })
+
+
 @app.route("/api/attractions/query", methods=["GET"])
 def api_query_attraction():
     # 依照傳入的關鍵字搜尋所有資料庫，搜尋範圍包括景點名稱（COL_A_NAME）、地區名稱（COL_A_LOCATION）、介紹短文（COL_AC_INTRO）、介紹長文（COL_AC_DESC），然後回傳給前端
