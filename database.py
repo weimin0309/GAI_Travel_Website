@@ -587,6 +587,80 @@ def get_all_attraction_images():
     conn.close()
     return rows
 
+
+# ==========================================
+# 5. Attractions Popularity Statistics (熱門度統計分析)
+# ==========================================
+
+def get_top_popular_attractions(limit=10):
+    """取得前十大熱門景點（使用 COL_AP_INDICATOR 重新評估指標進行排序）"""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            f"""SELECT a.{COL_A_ID}, a.{COL_A_NAME}, a.{COL_A_LOCATION},
+                       SUBSTR(a.{COL_A_LOCATION}, 1, 3) AS city,
+                       p.{COL_AP_INDICATOR}, p.{COL_AP_POPULARITY},
+                       p.{COL_AP_REF_TIME}, p.{COL_AP_REF_SRC}
+                FROM {TABLE_ATTRACTIONS} a
+                JOIN {TABLE_ATTRACTIONS_POPULARITY} p ON a.{COL_A_ID} = p.{COL_AP_ID}
+                ORDER BY p.{COL_AP_INDICATOR} DESC, a.{COL_A_NAME} ASC
+                LIMIT ?""",
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def get_city_popularity_stats():
+    """取得各縣市熱門度分析資料（使用 COL_AP_INDICATOR 指標，計算景點數量、平均熱門度與加總熱門度）"""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            f"""SELECT SUBSTR(a.{COL_A_LOCATION}, 1, 3) AS city,
+                       COUNT(a.{COL_A_ID}) AS attraction_count,
+                       ROUND(AVG(p.{COL_AP_INDICATOR}), 2) AS avg_indicator,
+                       SUM(p.{COL_AP_INDICATOR}) AS total_indicator
+                FROM {TABLE_ATTRACTIONS} a
+                JOIN {TABLE_ATTRACTIONS_POPULARITY} p ON a.{COL_A_ID} = p.{COL_AP_ID}
+                GROUP BY SUBSTR(a.{COL_A_LOCATION}, 1, 3)
+                ORDER BY total_indicator DESC, avg_indicator DESC"""
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def get_popularity_summary():
+    """取得熱門度統計的整體摘要數據"""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    try:
+        summary = conn.execute(
+            f"""SELECT COUNT(a.{COL_A_ID}) AS total_attractions,
+                       ROUND(AVG(p.{COL_AP_INDICATOR}), 2) AS overall_avg_indicator,
+                       SUM(p.{COL_AP_INDICATOR}) AS overall_sum_indicator
+                FROM {TABLE_ATTRACTIONS} a
+                JOIN {TABLE_ATTRACTIONS_POPULARITY} p ON a.{COL_A_ID} = p.{COL_AP_ID}"""
+        ).fetchone()
+        city_stats = get_city_popularity_stats()
+        top_total_city = city_stats[0]["city"] if city_stats else ""
+        top_avg_city = max(city_stats, key=lambda x: x["avg_indicator"])["city"] if city_stats else ""
+        return {
+            "total_attractions": summary["total_attractions"] if summary else 0,
+            "overall_avg_indicator": summary["overall_avg_indicator"] if summary else 0,
+            "overall_sum_indicator": summary["overall_sum_indicator"] if summary else 0,
+            "total_cities": len(city_stats),
+            "top_total_city": top_total_city,
+            "top_avg_city": top_avg_city,
+        }
+    finally:
+        conn.close()
+
+
+
 if __name__ == "__main__":
     # 檢查表格是否存在，不存在就建立表格
     initial_database()

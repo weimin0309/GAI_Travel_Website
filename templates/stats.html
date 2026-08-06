@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>熱門度統計分析｜時光漫遊</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/stats.css') }}">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    {% include 'components/navbar.html' %}
+
+    <main class="stats-page">
+        <!-- Header -->
+        <header class="stats-heading">
+            <p class="eyebrow">DATA INSIGHTS & ANALYTICS</p>
+            <h1>熱門度統計分析</h1>
+            <p class="subtitle">彙整全台重要歷史老街與觀光景點數據，提供客觀數據量化分析與縣市區域統計。</p>
+            <div class="indicator-badge-note">
+                <span>💡 數據指標說明：採用重新評估之統一標準指標 <strong>COL_AP_INDICATOR（1~5 分）</strong> 進行加總與平均統計。</span>
+            </div>
+        </header>
+
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon">📍</div>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ summary.total_attractions }}</div>
+                    <div class="kpi-label">全台收錄景點數</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🏙️</div>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ summary.total_cities }}</div>
+                    <div class="kpi-label">涵蓋縣市數量</div>
+                </div>
+            </div>
+            <div class="kpi-card gold">
+                <div class="kpi-icon">⭐</div>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ summary.overall_avg_indicator }} / 5.0</div>
+                    <div class="kpi-label">全台平均熱門指標</div>
+                </div>
+            </div>
+            <div class="kpi-card gold">
+                <div class="kpi-icon">🏆</div>
+                <div class="kpi-info">
+                    <div class="kpi-value">{{ summary.top_total_city }}</div>
+                    <div class="kpi-label">加總熱門度最高縣市</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1: Top 10 Popular Attractions -->
+        <section class="stats-section">
+            <div class="section-title-wrap">
+                <div>
+                    <h2>前十大熱門景點 (Top 10)</h2>
+                    <p class="section-desc">依據評估指標得分排序之全台熱門度前 10 大老街景點</p>
+                </div>
+            </div>
+
+            <!-- Chart.js Canvas for Top 10 -->
+            <div class="chart-container">
+                <canvas id="top10Chart"></canvas>
+            </div>
+
+            <!-- Top 10 Data Table -->
+            <div class="table-responsive">
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px; text-align: center;">排名</th>
+                            <th>景點名稱</th>
+                            <th>所在地區</th>
+                            <th>熱門指標 (1-5)</th>
+                            <th>原始人氣資料內容</th>
+                            <th>參考數據來源</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in top_attractions %}
+                        <tr>
+                            <td style="text-align: center;">
+                                <span class="rank-badge rank-{{ loop.index }}">{{ loop.index }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('attraction_detail', attraction_id=item.id) }}" class="attraction-link">
+                                    {{ item.attraction_name }}
+                                </a>
+                            </td>
+                            <td>{{ item.location }}</td>
+                            <td>
+                                <div class="rating-stars">
+                                    <span class="indicator-pill">{{ item.indicator }} 分</span>
+                                    <span>{% for i in range(item.indicator) %}★{% endfor %}</span>
+                                </div>
+                            </td>
+                            <td>{{ item.popularity }}</td>
+                            <td style="font-size: 0.85rem; color: #666;">{{ item.reference_source }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Section 2: County/City Popularity Analysis -->
+        <section class="stats-section">
+            <div class="section-title-wrap">
+                <div>
+                    <h2>各縣市熱門度分析</h2>
+                    <p class="section-desc">分析各縣市之景點數量、平均熱門度指標與加總熱門度指標</p>
+                </div>
+                <div class="chart-toggle-group">
+                    <button class="chart-toggle-btn active" onclick="updateCityChart('all')">全覽對比</button>
+                    <button class="chart-toggle-btn" onclick="updateCityChart('total')">加總熱門度</button>
+                    <button class="chart-toggle-btn" onclick="updateCityChart('avg')">平均熱門度</button>
+                    <button class="chart-toggle-btn" onclick="updateCityChart('count')">景點數量</button>
+                </div>
+            </div>
+
+            <!-- Chart.js Canvas for City Stats -->
+            <div class="chart-container">
+                <canvas id="cityStatsChart"></canvas>
+            </div>
+
+            <!-- City Stats Data Table -->
+            <div class="table-responsive">
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>縣市名稱</th>
+                            <th style="text-align: right;">景點數量</th>
+                            <th style="text-align: right;">平均熱門度 (分)</th>
+                            <th style="text-align: right;">加總熱門度 (總分)</th>
+                            <th style="text-align: center;">綜合評級</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for city in city_stats %}
+                        <tr>
+                            <td style="font-weight: 700; color: #2c3e35;">{{ city.city }}</td>
+                            <td style="text-align: right;">{{ city.attraction_count }} 處</td>
+                            <td style="text-align: right; font-weight: 600; color: #d49a3b;">{{ city.avg_indicator }}</td>
+                            <td style="text-align: right; font-weight: 700; color: #2c3e35;">{{ city.total_indicator }}</td>
+                            <td style="text-align: center;">
+                                {% if city.avg_indicator >= 4.5 %}
+                                    <span class="indicator-pill" style="background: rgba(212, 154, 59, 0.25); color: #9c6710;">🌟 頂級熱門</span>
+                                {% elif city.avg_indicator >= 3.5 %}
+                                    <span class="indicator-pill" style="background: rgba(44, 62, 53, 0.12); color: #2c3e35;">🔥 高度關注</span>
+                                {% elif city.avg_indicator >= 2.5 %}
+                                    <span class="indicator-pill" style="background: #ece8e1; color: #555;">👍 中度熱門</span>
+                                {% else %}
+                                    <span class="indicator-pill" style="background: #f0ece6; color: #888;">🌿 秘境探訪</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+
+    <script>
+        // Data injected from Flask / Jinja2
+        const topData = {{ top_attractions | tojson }};
+        const cityData = {{ city_stats | tojson }};
+
+        // 1. Render Top 10 Attractions Horizontal Bar Chart
+        const ctxTop10 = document.getElementById('top10Chart').getContext('2d');
+        const top10Chart = new Chart(ctxTop10, {
+            type: 'bar',
+            data: {
+                labels: topData.map(item => item.attraction_name),
+                datasets: [{
+                    label: '熱門評估指標 (1-5分)',
+                    data: topData.map(item => item.indicator),
+                    backgroundColor: topData.map((item, idx) => 
+                        idx < 3 ? 'rgba(212, 154, 59, 0.85)' : 'rgba(44, 62, 53, 0.75)'
+                    ),
+                    borderColor: topData.map((item, idx) => 
+                        idx < 3 ? '#d49a3b' : '#2c3e35'
+                    ),
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    barThickness: 22
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: { family: "'Noto Sans TC', sans-serif", size: 13 },
+                            color: '#2c3e35'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const item = topData[context.dataIndex];
+                                return ` 指標: ${item.indicator} 分 (${item.city}) - ${item.popularity}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        min: 0,
+                        max: 5,
+                        ticks: { stepSize: 1, font: { family: "'Noto Sans TC', sans-serif" } },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        title: { display: true, text: '熱門評估指標 (分)', color: '#666' }
+                    },
+                    y: {
+                        ticks: { font: { family: "'Noto Sans TC', sans-serif", weight: 'bold' }, color: '#2c3e35' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 2. Render County/City Popularity Chart
+        const ctxCity = document.getElementById('cityStatsChart').getContext('2d');
+        const cityLabels = cityData.map(item => item.city);
+        const cityTotalIndicators = cityData.map(item => item.total_indicator);
+        const cityAvgIndicators = cityData.map(item => item.avg_indicator);
+        const cityCounts = cityData.map(item => item.attraction_count);
+
+        const cityStatsChart = new Chart(ctxCity, {
+            type: 'bar',
+            data: {
+                labels: cityLabels,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: '加總熱門度',
+                        data: cityTotalIndicators,
+                        backgroundColor: 'rgba(44, 62, 53, 0.8)',
+                        borderColor: '#2c3e35',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        type: 'bar',
+                        label: '景點數量',
+                        data: cityCounts,
+                        backgroundColor: 'rgba(158, 167, 161, 0.75)',
+                        borderColor: '#7a857e',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        type: 'line',
+                        label: '平均熱門度 (1-5分)',
+                        data: cityAvgIndicators,
+                        backgroundColor: '#d49a3b',
+                        borderColor: '#d49a3b',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#ffffff',
+                        tension: 0.25,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { family: "'Noto Sans TC', sans-serif", size: 13 }, color: '#2c3e35' }
+                    },
+                    tooltip: {
+                        padding: 12,
+                        bodySpacing: 6
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { font: { family: "'Noto Sans TC', sans-serif" }, color: '#2c3e35' },
+                        grid: { display: false }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: '加總指標 / 景點數', color: '#2c3e35' },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        min: 0,
+                        max: 5,
+                        title: { display: true, text: '平均指標 (1-5分)', color: '#d49a3b' },
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+
+        // Toggle button logic for City Chart
+        function updateCityChart(mode) {
+            const btns = document.querySelectorAll('.chart-toggle-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (mode === 'all') {
+                cityStatsChart.data.datasets[0].hidden = false;
+                cityStatsChart.data.datasets[1].hidden = false;
+                cityStatsChart.data.datasets[2].hidden = false;
+            } else if (mode === 'total') {
+                cityStatsChart.data.datasets[0].hidden = false;
+                cityStatsChart.data.datasets[1].hidden = true;
+                cityStatsChart.data.datasets[2].hidden = true;
+            } else if (mode === 'avg') {
+                cityStatsChart.data.datasets[0].hidden = true;
+                cityStatsChart.data.datasets[1].hidden = true;
+                cityStatsChart.data.datasets[2].hidden = false;
+            } else if (mode === 'count') {
+                cityStatsChart.data.datasets[0].hidden = true;
+                cityStatsChart.data.datasets[1].hidden = false;
+                cityStatsChart.data.datasets[2].hidden = true;
+            }
+            cityStatsChart.update();
+        }
+    </script>
+</body>
+</html>
