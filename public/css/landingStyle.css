@@ -58,6 +58,10 @@ body{
     cursor:pointer;
 }
 
+.logo-link img{
+    width: 90%
+}
+
 /*
  * Keep the parallax artwork at its 1200px rendering size on smaller
  * screens.  This preserves each image's height and crops its left/right
